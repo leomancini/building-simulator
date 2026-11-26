@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building Simulator</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='32' height='32' fill='%23e0733f'/%3E%3Crect x='0' y='0' width='32' height='2' fill='%23f6e3b4'/%3E%3Crect x='0' y='2' width='32' height='2' fill='%23b9502a'/%3E%3Crect x='2' y='6' width='8' height='6' fill='%233a2a4a'/%3E%3Crect x='2' y='6' width='8' height='2' fill='%234f3b63'/%3E%3Crect x='12' y='6' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='12' y='6' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='6' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='22' y='6' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='2' y='14' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='2' y='14' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='12' y='14' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='12' y='14' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='14' width='8' height='6' fill='%233a2a4a'/%3E%3Crect x='22' y='14' width='8' height='2' fill='%234f3b63'/%3E%3Crect x='0' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='2' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='4' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='6' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='8' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='10' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='12' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='14' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='16' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='18' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='20' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='22' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='24' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='26' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='28' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='30' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='0' y='24' width='32' height='8' fill='%239c4420'/%3E%3Crect x='2' y='26' width='8' height='4' fill='%23ffd75e'/%3E%3Crect x='22' y='26' width='8' height='4' fill='%23ffd75e'/%3E%3Crect x='2' y='26' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='26' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='12' y='24' width='8' height='8' fill='%233d1a0c'/%3E%3Crect x='14' y='26' width='4' height='2' fill='%23ffd75e'/%3E%3Crect x='0' y='30' width='12' height='2' fill='%236e2d14'/%3E%3Crect x='20' y='30' width='12' height='2' fill='%236e2d14'/%3E%3C/svg%3E">
 <style>
+:root{--fs:10px;--lh:16px;--side:300px}
+@media (min-resolution:2dppx){:root{--fs:15px;--lh:22px;--side:380px}}
 /* Layout: the building fills the left of the window edge to edge in a rounded frame; a monochrome instrument panel sits on black at the right. */
 :root{
   color-scheme:dark;
@@ -14,47 +16,64 @@
   --line-2:#1f1f1f;
   --paper:#f2f2f2;
   --dim:#8a8a8a;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --mono:'Analog Mono Plus',ui-monospace,Menlo,Consolas,monospace;
 }
+@font-face{font-family:'Analog Mono Plus';src:url('fonts/AnalogMonoPlus.ttf') format('truetype');font-display:block}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11px;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;height:100dvh;padding:14px}
+body{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:var(--fs);line-height:var(--lh);letter-spacing:0;text-transform:uppercase;-webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed;font-synthesis:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:20px;height:100dvh;padding:14px}
 .stage{position:relative;min-width:0;min-height:0;border-radius:8px;overflow:hidden;background:#000}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:manipulation;outline:0}
 .rail{position:absolute;top:10px;bottom:10px;right:6px;width:2px;background:rgba(255,255,255,.18);pointer-events:none}
+.tip{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:7px 10px 6px;background:#000;border:1px solid var(--paper);pointer-events:none;white-space:nowrap}
+.tip[hidden]{display:none}
+.tip span{color:var(--dim)}
 .rail i{position:absolute;left:-1px;width:4px;background:#fff}
 .desk{display:flex;flex-direction:column;gap:20px;overflow-y:auto;padding:6px 6px 6px 0}
-.desk::after{content:"";flex:none;position:sticky;bottom:-6px;height:56px;margin-top:-74px;background:linear-gradient(transparent,var(--ink));pointer-events:none;transition:opacity .2s}
+.desk::after{content:"";flex:none;position:sticky;bottom:-6px;height:56px;margin-top:-74px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='2' height='2'/%3E%3Crect x='4' y='8' width='2' height='2'/%3E%3Crect x='0' y='12' width='2' height='2'/%3E%3Crect x='4' y='12' width='2' height='2'/%3E%3Crect x='0' y='16' width='2' height='2'/%3E%3Crect x='4' y='16' width='2' height='2'/%3E%3Crect x='2' y='18' width='2' height='2'/%3E%3Crect x='0' y='20' width='2' height='2'/%3E%3Crect x='4' y='20' width='2' height='2'/%3E%3Crect x='6' y='22' width='2' height='2'/%3E%3Crect x='0' y='24' width='2' height='2'/%3E%3Crect x='4' y='24' width='2' height='2'/%3E%3Crect x='2' y='26' width='2' height='2'/%3E%3Crect x='6' y='26' width='2' height='2'/%3E%3Crect x='0' y='28' width='2' height='2'/%3E%3Crect x='4' y='28' width='2' height='2'/%3E%3Crect x='2' y='30' width='2' height='2'/%3E%3Crect x='6' y='30' width='2' height='2'/%3E%3Crect x='0' y='32' width='2' height='2'/%3E%3Crect x='2' y='32' width='2' height='2'/%3E%3Crect x='4' y='32' width='2' height='2'/%3E%3Crect x='2' y='34' width='2' height='2'/%3E%3Crect x='6' y='34' width='2' height='2'/%3E%3Crect x='0' y='36' width='2' height='2'/%3E%3Crect x='4' y='36' width='2' height='2'/%3E%3Crect x='6' y='36' width='2' height='2'/%3E%3Crect x='2' y='38' width='2' height='2'/%3E%3Crect x='6' y='38' width='2' height='2'/%3E%3Crect x='0' y='40' width='2' height='2'/%3E%3Crect x='2' y='40' width='2' height='2'/%3E%3Crect x='4' y='40' width='2' height='2'/%3E%3Crect x='6' y='40' width='2' height='2'/%3E%3Crect x='2' y='42' width='2' height='2'/%3E%3Crect x='6' y='42' width='2' height='2'/%3E%3Crect x='0' y='44' width='2' height='2'/%3E%3Crect x='2' y='44' width='2' height='2'/%3E%3Crect x='4' y='44' width='2' height='2'/%3E%3Crect x='6' y='44' width='2' height='2'/%3E%3Crect x='2' y='46' width='2' height='2'/%3E%3Crect x='6' y='46' width='2' height='2'/%3E%3Crect x='0' y='48' width='2' height='2'/%3E%3Crect x='2' y='48' width='2' height='2'/%3E%3Crect x='4' y='48' width='2' height='2'/%3E%3Crect x='6' y='48' width='2' height='2'/%3E%3Crect x='0' y='50' width='2' height='2'/%3E%3Crect x='2' y='50' width='2' height='2'/%3E%3Crect x='4' y='50' width='2' height='2'/%3E%3Crect x='6' y='50' width='2' height='2'/%3E%3Crect x='0' y='52' width='2' height='2'/%3E%3Crect x='2' y='52' width='2' height='2'/%3E%3Crect x='4' y='52' width='2' height='2'/%3E%3Crect x='6' y='52' width='2' height='2'/%3E%3Crect x='0' y='54' width='2' height='2'/%3E%3Crect x='2' y='54' width='2' height='2'/%3E%3Crect x='4' y='54' width='2' height='2'/%3E%3Crect x='6' y='54' width='2' height='2'/%3E%3C/svg%3E") repeat-x 0 0/8px 56px;image-rendering:pixelated;pointer-events:none}
 .desk.end::after{opacity:0}
-.group{display:flex;flex-direction:column;gap:8px}
-.label{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.16em;color:var(--dim);margin:0}
+.desk::before{content:"";flex:none;position:sticky;top:-6px;height:56px;margin-bottom:-76px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='56' shape-rendering='crispEdges'%3E%3Crect x='0' y='8' width='2' height='2'/%3E%3Crect x='4' y='8' width='2' height='2'/%3E%3Crect x='0' y='12' width='2' height='2'/%3E%3Crect x='4' y='12' width='2' height='2'/%3E%3Crect x='0' y='16' width='2' height='2'/%3E%3Crect x='4' y='16' width='2' height='2'/%3E%3Crect x='2' y='18' width='2' height='2'/%3E%3Crect x='0' y='20' width='2' height='2'/%3E%3Crect x='4' y='20' width='2' height='2'/%3E%3Crect x='6' y='22' width='2' height='2'/%3E%3Crect x='0' y='24' width='2' height='2'/%3E%3Crect x='4' y='24' width='2' height='2'/%3E%3Crect x='2' y='26' width='2' height='2'/%3E%3Crect x='6' y='26' width='2' height='2'/%3E%3Crect x='0' y='28' width='2' height='2'/%3E%3Crect x='4' y='28' width='2' height='2'/%3E%3Crect x='2' y='30' width='2' height='2'/%3E%3Crect x='6' y='30' width='2' height='2'/%3E%3Crect x='0' y='32' width='2' height='2'/%3E%3Crect x='2' y='32' width='2' height='2'/%3E%3Crect x='4' y='32' width='2' height='2'/%3E%3Crect x='2' y='34' width='2' height='2'/%3E%3Crect x='6' y='34' width='2' height='2'/%3E%3Crect x='0' y='36' width='2' height='2'/%3E%3Crect x='4' y='36' width='2' height='2'/%3E%3Crect x='6' y='36' width='2' height='2'/%3E%3Crect x='2' y='38' width='2' height='2'/%3E%3Crect x='6' y='38' width='2' height='2'/%3E%3Crect x='0' y='40' width='2' height='2'/%3E%3Crect x='2' y='40' width='2' height='2'/%3E%3Crect x='4' y='40' width='2' height='2'/%3E%3Crect x='6' y='40' width='2' height='2'/%3E%3Crect x='2' y='42' width='2' height='2'/%3E%3Crect x='6' y='42' width='2' height='2'/%3E%3Crect x='0' y='44' width='2' height='2'/%3E%3Crect x='2' y='44' width='2' height='2'/%3E%3Crect x='4' y='44' width='2' height='2'/%3E%3Crect x='6' y='44' width='2' height='2'/%3E%3Crect x='2' y='46' width='2' height='2'/%3E%3Crect x='6' y='46' width='2' height='2'/%3E%3Crect x='0' y='48' width='2' height='2'/%3E%3Crect x='2' y='48' width='2' height='2'/%3E%3Crect x='4' y='48' width='2' height='2'/%3E%3Crect x='6' y='48' width='2' height='2'/%3E%3Crect x='0' y='50' width='2' height='2'/%3E%3Crect x='2' y='50' width='2' height='2'/%3E%3Crect x='4' y='50' width='2' height='2'/%3E%3Crect x='6' y='50' width='2' height='2'/%3E%3Crect x='0' y='52' width='2' height='2'/%3E%3Crect x='2' y='52' width='2' height='2'/%3E%3Crect x='4' y='52' width='2' height='2'/%3E%3Crect x='6' y='52' width='2' height='2'/%3E%3Crect x='0' y='54' width='2' height='2'/%3E%3Crect x='2' y='54' width='2' height='2'/%3E%3Crect x='4' y='54' width='2' height='2'/%3E%3Crect x='6' y='54' width='2' height='2'/%3E%3C/svg%3E") repeat-x 0 0/8px 56px;image-rendering:pixelated;transform:scaleY(-1);pointer-events:none;opacity:0;z-index:1}
+.desk.top::before{opacity:1}
+.group{display:flex;flex-direction:column;gap:12px}
+.label{display:flex;align-items:center;gap:8px;font-size:var(--fs);letter-spacing:0;color:var(--dim);margin:0}
 .label i{flex:1}
-.label b{color:var(--paper);font-weight:500;letter-spacing:.08em}
-.clock{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 -2px}
-.clock>b{font-weight:300;font-size:32px;line-height:1;letter-spacing:0;color:var(--paper)}
-.clock span{color:var(--dim);white-space:nowrap;letter-spacing:.08em}
+.label b{color:var(--paper);font-weight:400;letter-spacing:0}
+.clock{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+.clock>b{font-weight:400;font-size:30px;line-height:1;letter-spacing:0;color:var(--paper)}
+.clock span{color:var(--dim);white-space:nowrap;letter-spacing:0}
 .clock span i{display:inline-block;width:14px}
-.clock span b{color:var(--paper);font-weight:500}
+.clock span b{color:var(--paper);font-weight:400}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;margin:0;background:repeating-linear-gradient(90deg,var(--dim) 0 1px,transparent 1px calc(100%/24)) left/100% 6px no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat;cursor:ew-resize}
+input[type=range].t8{background:repeating-linear-gradient(90deg,var(--dim) 0 1px,transparent 1px calc((100% - 1px)/8)) left/100% 6px no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:14px;background:var(--paper);border:0;border-radius:0}
 input[type=range]::-moz-range-thumb{width:3px;height:14px;background:var(--paper);border:0;border-radius:0}
 .seg,.grid3{display:grid;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .seg{grid-auto-flow:column;grid-auto-columns:1fr}
 .grid3{grid-template-columns:repeat(3,1fr)}
-button{font:inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:transparent;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:6px 2px;cursor:pointer;min-width:0;white-space:nowrap}
+button{font:inherit;letter-spacing:0;text-transform:uppercase;color:var(--paper);background:transparent;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px;cursor:pointer;min-width:0;white-space:nowrap}
 button:hover{background:var(--line-2)}
 button:focus-visible,input:focus-visible{outline:1px solid var(--paper);outline-offset:2px}
-button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:600}
-.unit-status{margin:0;color:var(--dim);font-size:10px;min-height:3em}
+button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
+.unit-status{margin:0;color:var(--dim);font-size:var(--fs)}
+.back{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding-left:10px!important}
+.back .arrow{fill:currentColor;flex:none}
+.view{display:flex;flex-direction:column;gap:20px;padding-bottom:48px}
+.view>.group+.group{border-top:1px solid var(--line-2);padding-top:15px}
+.view>.group>.unit-status:last-child{margin-bottom:-5px}
+.clock>b.unit-title{margin-top:-2px;font-size:30px;font-weight:400;line-height:32px;letter-spacing:0}
+.rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:var(--fs);border-top:1px solid var(--line-2);padding-top:15px;margin-top:2px;margin-bottom:-4px}
+.rows dt{color:var(--dim);letter-spacing:0}
+.rows dd{margin:0;text-align:right;letter-spacing:0}
 [hidden]{display:none!important}
-@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{aspect-ratio:16/9}.desk{overflow:visible;padding:0}.desk::after{display:none}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{aspect-ratio:16/9}.desk{overflow:visible;padding:0}.desk::after,.desk::before{display:none}}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="stage" id="stage"><div class="rail" id="rail" hidden><i id="thumb"></i></div><canvas id="cv" width="1152" height="648" tabindex="0" aria-label="Building Simulator: a brick building seen through its windows. Click a window to select it."></canvas></div>
+  <div class="stage" id="stage"><div class="rail" id="rail" hidden><i id="thumb"></i></div><div class="tip" id="tip" hidden><b id="tipName"></b><span id="tipKind"></span></div><canvas id="cv" width="1152" height="648" tabindex="0" aria-label="Building Simulator: a brick building seen through its windows. Click a window to select it."></canvas></div>
   <aside class="desk">
+   <div class="view" id="vMain">
     <section class="group">
       <p class="label">Time<i></i><b id="daylabel">Weekday dusk</b></p>
       <div class="clock"><b id="clock">17:40</b><span>Pop <b id="tPop">00</b><i></i>Lit <b id="tLit">00/12</b></span></div>
@@ -71,16 +90,45 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:600}
       <input type="range" id="floors" min="1" max="24" step="1" value="3" aria-label="Floors">
     </section>
     <section class="group">
-      <p class="label">Unit<i></i><b id="unitName">None</b></p>
-      <p class="unit-status" id="unitStatus"></p>
-      <div class="group" id="unitCtl">
-        <div class="grid3" id="biz" role="group" aria-label="Tenant"></div>
-        <div class="seg" id="lights" role="group" aria-label="Lights"></div>
-      </div>
+      <p class="label">Units per floor<i></i><b id="colsN">04</b></p>
+      <input type="range" id="cols" class="t8" min="4" max="12" step="1" value="4" aria-label="Units per floor">
+    </section>
+    <section class="group">
+      <p class="label">Building<i></i></p>
+      <div class="grid3" id="bstyle" role="group" aria-label="Building style"></div>
     </section>
     <section class="group">
       <div class="seg"><button type="button" id="shuffle">Shuffle tenants</button><button type="button" id="reset">Reset tenants</button></div>
+      <p class="unit-status">Click a window to inspect that unit and change its tenant</p>
     </section>
+   </div>
+   <div class="view" id="vUnit" hidden>
+    <section class="group">
+      <div class="seg"><button type="button" id="back" class="back" aria-label="Back to building controls"><svg class="arrow" viewBox="0 0 9 7" width="9" height="7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="1" y="3" width="8" height="1"/></svg><span>Back to building</span></button></div>
+    </section>
+    <section class="group">
+      <p class="label">Unit<i></i><b id="unitKey">2B</b></p>
+      <div class="clock"><b id="unitName" class="unit-title">Office</b></div>
+      <dl class="rows">
+        <dt>Type</dt><dd id="uKind"></dd>
+        <dt>Status</dt><dd id="uOpen"></dd>
+        <dt>Hours</dt><dd id="uHours"></dd>
+        <dt>People</dt><dd id="uPop"></dd>
+        <dt>Activity</dt><dd id="unitStatus"></dd>
+        <dt>Lights</dt><dd id="uLit"></dd>
+        <dt>Time</dt><dd id="uTime"></dd>
+      </dl>
+    </section>
+    <section class="group">
+      <p class="label">Tenant<i></i><b id="uVer">1/6</b></p>
+      <div class="grid3" id="biz" role="group" aria-label="Tenant"></div>
+      <p class="unit-status">Click the selected tenant again to cycle its six versions</p>
+    </section>
+    <section class="group">
+      <p class="label">Lights<i></i></p>
+      <div class="seg" id="lights" role="group" aria-label="Lights"></div>
+    </section>
+   </div>
   </aside>
 </main>
 <script>
@@ -88,8 +136,8 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:600}
 'use strict';
 /* Coordinates are in "units"; the canvas is rendered at SC device pixels per unit, so .5 is one fine pixel. */
 let SC=2;
-const RW=104,RH=56,WALL=8,COLS=4,FY=55,DOORX=91,STREET=48;
-const BW=COLS*RW+(COLS+1)*WALL;
+const RW=104,RH=56,WALL=8,FY=55,DOORX=91,STREET=48;
+let COLS=4,BW=COLS*RW+(COLS+1)*WALL;
 /* world size follows the stage and the floor count; see layout() */
 let ROWS=3,W=576,H=346,BH=ROWS*RH+(ROWS+1)*WALL,GY=H-STREET,BX=(W-BW)>>1,BY=GY-BH;
 const $=id=>document.getElementById(id);
@@ -193,7 +241,7 @@ function text(s,x,y,c,k=1){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];if(SUBS[2])
 function disc(cx,cy,r,c){g.fillStyle=CUR?rm(c):c;for(let dy=-r;dy<=r;dy+=.5){const w=fl(Math.sqrt(r*r-dy*dy));g.fillRect(cx-w,cy+dy,2*w+.5,.5)}}
 
 /* ---------- state ---------- */
-const S={t:17*60+40,speed:10,weekend:false,weather:'clear',sel:null,hover:null};
+const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',sel:null,hover:null};
 const env={day:1,rawDay:1,over:0,cloud:.2,rain:0,snow:0,fog:0,cover:0,wet:0,flash:0,flow:1,nightA:0};
 const WX={
   clear:{label:'Clear',cloud:.2,over:0,rain:0,snow:0,fog:0,flow:1},
@@ -1174,6 +1222,89 @@ vacant:[
  {n:'Fresh paint',s:'WET PAINT',p:['#f4f4f0','#bfe0dc','#d9b77c','#efd09a','wood'],w:'white',a:-110,x:[['band',20,4,'#bfe0dc']]}]
 };
 for(const k in VSPEC)BIZ[k].vars=VSPEC[k];
+/* made-up names: ten per tenant type and version (index 0 is the original version) */
+const NAMES={
+office:["Halden & Pryce|Northlight Systems|Ferrow Logistics|Quill & Ledger|Marlow Analytics|Tandem Works|Brightside Media|Castor Consulting|Oakline Partners|Verity Group","Loopkit|Pebblestack|Zestly|Nimbu Labs|Hatchwork|Fizzle.io|Sprouted|Kindling HQ|Wobble AI|Tinybridge","Ashcombe & Wray|Thornbury Legal|Pellham Dray LLP|Greaves & Marsh|Lockridge Chambers|Winslow & Finch|Harrowgate Law|Bexley & Stone|Calder Voss LLP|Middleton Hale","Studio Ochre|Halftone & Co|Field Notes Design|Kerning Room|Paper Kite Studio|Blank Canvas Co|Soft Grid|Oblique Works|Margin Studio|Two Dots Design","Tallyman & Sons|Ledgerwell|Penny & Pound|Abacus Row|Farthing Accounts|Sumner & Tally|Balance Street|Dunmore Bookkeeping|Crown & Column|Nettleton CPA","Bullhorn Capital|Tickertape Partners|Redline Trading|Blackwater Quant|Apex Spread|Northbank Securities|Longshort Co|Candle & Wick|Vantage Desk|Ironbell Capital"],
+apartment:["The Okafor flat|The Lindqvist flat|The Marlowe flat|The Tanaka flat|The Reyes flat|The Abara flat|The Novak flat|The Hollis flat|The Castellano flat|The Whitlock flat","Foundry Loft|The Ironworks Loft|Loft 4B|Printworks Loft|The Mill Loft|Canal Street Loft|Boilerhouse Loft|Tannery Loft|Warehouse Nine|Glassworks Loft","Hygge Flat|The Birch Flat|Fjord House|Nordlys Flat|The Linen Flat|Oat & Ash|Lagom Flat|Pine Loft|Snowdrop Flat|Lilla Hem","The Shag Pad|Sunburst Flat|The Avocado Suite|Disco Den|Fondue Flat|Macrame Manor|The Orange Room|Lava Lamp Lodge|Harvest Gold Flat|Groovy Pad","The Ramen Den|Flat 3C|Deadline House|The Overdraft|Instant Noodle Inn|The Laundry Pile|All-Nighter Flat|Flatmates Wanted|Pizza Box Palace|The Hand-Me-Down","Aldersgate House|The Pemberton|Wren Court|The Ashby Residence|Kingsmead House|Bellamy Place|The Hartwell|Lavender Row|Rosemount House|The Fairholme"],
+cafe:["Daily Grind|Corner Cup|The Bean Counter|Good Morning Cafe|Second Cup|Little Kettle|Mugshot Cafe|Crema & Crumb|The Perch|Steam Room Cafe","Black Shot|Ristretto|Tamp|Portafilter|Doppio Bar|Dark Roast Lab|Crema Nera|The Pull|Noir Espresso|Burr & Bean","Jasmine Leaf|The Steeped Leaf|Chai Corner|Oolong Room|Paper Lantern Tea|Kettle & Leaf|Golden Tips|Matcha Mori|Two Leaves|Bamboo Whisk","Sunny Side Diner|Betty's Counter|The Griddle|Chrome Spoon|Blue Plate Special|Dot's Diner|Pie in the Sky|Mel's Short Stack|The Hash House|Milkshake Mile","Chapter & Cup|Dog-Eared Cafe|The Reading Nook|Spine & Saucer|Marginalia|Novel Grounds|Footnote Cafe|Brews & Books|The Quiet Page|Plot Twist Cafe","Squeeze|Pulp|Zest Juicery|Green Machine|Sunny Press|The Juice Box|Citrus Club|Pressed & Blessed|Mango Mojo|Fresh Start"],
+restaurant:["The Gilded Fork|Maison Rouge|Carver's Table|The Velvet Room|Sorrel & Salt|Chez Margot|The Copper Pot|Juniper House|Saffron Table|The Silver Ladle","Trattoria Lucia|Nonna Rosa|Da Marco|Il Forno|Pasta Bella|La Vigna|Osteria Piccola|Basilico|Tavola Calda|Luigi's","Sakura Sushi|Umi|Blue Fin|Koi Sushi Bar|Wasabi House|Maki Maki|Ten Sushi|Hana Zushi|Nori & Rice|Tsunami Roll","Rocket Diner|Lucky's|The Chrome Stool|Route 9 Diner|Patty's Place|Jukebox Grill|Moonlight Diner|Stacks|The Silver Bullet|Flo's Eats","Taqueria Sol|El Camino|La Chula|Tres Amigos|Casa Verde|El Farolito Rojo|Taco Luna|La Esquina|Guac & Roll|Dos Hermanas","The Butcher's Block|Ember & Oak|Prime Cut|Cinder|Ox & Anchor|The Branding Iron|Smoke & Bone|Hearth|Black Angus Room|Char House"],
+gym:["Pulse Fitness|Core Gym|Flex Zone|Titan Fitness|Motion Gym|The Sweat Shop|Peak Performance|Vigor|Summit Gym|Kinetic","Southpaw Boxing|Knockout Club|The Ring|Iron Glove|Haymaker Gym|Uppercut|Bell & Canvas|Jab City|Golden Mitts|Corner Man Boxing","Cadence|Revolution Spin|Pedal Pusher|Spoke|Velocity Ride|Tempo Cycle|Crank Studio|RPM House|Saddle Up|Flywheel Club","The Crux|Chalk & Rope|Boulder Barn|Vertical Limit Gym|Grip House|Summit Wall|Crimp|The Overhang|Beta Climbing|Send It","Iron Temple|Old School Barbell|The Plate Room|Anvil Gym|Steel & Chalk|Rusty Barbell|Deadlift Depot|Heavy Metal Gym|The Squat Rack|Brawn","Evergreen Club|The Wellness Room|Breathe Health Club|Willow Fitness|Vital Club|The Balance Rooms|Clover Health|Serenity Fit|Aloe Club|Fresh Air Fitness"],
+bookshop:["Turn the Page|Inkwell Books|The Book Nook|Paper & Spine|Second Story Books|Bound Together|Owl & Quill|The Open Book|Folio|Well Read","Panel & Gutter|Cape & Cowl Comics|Issue One|Splash Page|The Long Box|Inked Comics|Hero Shelf|Zap! Comics|Variant Cover|Speech Bubble","Vellum & Gilt|The First Edition|Foxed Pages|Antiquarian Corner|Marbled Endpapers|Incunabula|The Old Folio|Dust Jacket Rare Books|Quarto|Colophon","Once Upon a Shelf|Little Acorn Books|The Story Tree|Pip & Squeak|Tall Tales|Bedtime Books|The Hungry Bookworm|Giggle & Read|Moon & Mouse|Tiny Chapters","Offset|Saddle Stitch|Risograph Room|Zine Scene|Bleed & Trim|Plates|Halftone Books|The Print Run|Loose Leaf|Gloss & Matte","Here Be Dragons|The Compass Rose|Meridian Maps|Atlas & Co|Terra Incognita|Latitude Books|The Chart Room|Wayfinder|Contour Lines|Legend & Scale"],
+bar:["Neon Owl|The Velvet Hour|Last Call|Electric Lady|Nightcap|The Afterglow|Pink Flamingo Bar|Midnight Oil|Glow Bar|The Late Shift","The Crooked Crown|Fox & Fiddle|The Old Anchor|The Thirsty Scholar|Rose & Thistle|The Brass Bell|King's Head|The Wheatsheaf|Hare & Hound|The Gilded Pint","Lava Lounge|The Drunken Parrot|Tiki Tiki|Coconut Club|Zombie Hut|Bamboo Room|Mai Tai Mike's|Volcano Bar|Shipwreck|Hula Moon","Cork & Cask|The Cellar Door|Vin Rouge|Grape Expectations|Terroir|Decant|The Tasting Room|Barrique|Sip & Swirl|Old Vine","Blue Note Room|The Smoky Sax|Indigo|Bebop Basement|Round Midnight|The Velvet Trumpet|Syncopation|Minor Key|Satin Doll|The Upright Bass","Overtime|The Final Whistle|Extra Innings|Halftime Bar|The Dugout|Fourth Quarter|Home Team Tavern|The Penalty Box|Scoreboard|Sudden Death"],
+studio:["Easel & Brush|Studio Nine|The Paint Room|Canvas Works|Open Studio|Colour Theory|Wet Paint Studio|North Light Studio|Palette|The Drawing Room","Atelier Moreau|L'Atelier Bleu|Atelier du Nord|Studio Ingres|Atelier Lumiere|The Old Atelier|Atelier Sienna|Maison Pigment|Atelier Verre|Umber & Ochre","Spray Day|Wildstyle|Tag Team Studio|Drip Lab|The Throw-Up|Stencil House|Krylon Kids|Wall Space|Fat Cap|Burner Studio","Little Picassos|Messy Hands|Doodle Club|Crayon Corner|Splat!|Finger Paint Factory|The Art Cart|Smock Shop|Glitter Glue Club|Rainbow Room","White Cube Studio|Plinth|Negative Space|The Hang|Vitrine|Blank Wall Gallery|Salon Nine|Room Tone|Edition Studio|Open Call","Turpentine Loft|The Garret|Midnight Easel|Linseed Loft|The Skylight Studio|Cobalt Loft|Palette Knife Loft|Night Oils|The Stretcher Bar|Varnish"],
+laundry:["Spin Cycle|Fresh Fold|Wash & Go|Clean Slate Laundry|Bubble & Fold|The Wash House|Tumble|Sock Hop Laundry|Rinse & Repeat|Soap Box","Suds-O-Matic|Bubblegum Wash|Pink Cadillac Laundry|Wash-O-Rama|Sudsy Sue's|The Launderette|Spin City|Tide Me Over|Fluff 'n' Fold|Soda Pop Suds","Quarters Only|Coin-Op King|Change Machine|Token Wash|Two Bits Laundry|Drop a Coin|The Slot|Nickel & Dime Wash|Exact Change|Coin Star Wash","Green Sheets|Leaf & Lather|Eco Suds|Clean Planet|Soapnut|The Gentle Cycle|Line Dry|Pure Rinse|Good Earth Laundry|Cold Wash Co","Bubble Bay|Blue Lagoon Wash|Foam Party|Splash Laundry|Aqua Suds|Bubble Up|Sea Foam|The Big Bubble|Lather|Soak","Night Owl Wash|24 Hour Suds|Midnight Spin|The Insomniac|After Hours Laundry|Moonlight Wash|Graveyard Shift Suds|Up All Night|Dawn Cycle|Late Load"],
+barber:["Sharp & Co|The Chop Shop|Clean Cut|Razor's Edge|Main Street Barber|Fresh Trim|The Barber Pole|Snip|Top Chair|Tidy Tom's","Halo Hair|Curl Up & Dye|Shear Bliss|Blush Salon|The Mane Event|Strands|Gloss|Velvet Curl|Honeycomb Salon|Bangs","Truefitt & Blade|The Gentleman's Chair|Whiskers & Co|Bay Rum Barbers|The Straight Razor|Lather & Strop|Dapper Dan's|Pomade|Sideburns|The Hot Towel","Fresh Fades|Line Up|Skin Tight|Crispy Cuts|Taper|Edge God|The Fade Factory|Blendz|Low Key Cuts|Clipper City","Salty Locks|Wave Cuts|Shaka Barber|Board & Blade|Sun Bleached|Tidal Trim|Longboard Cuts|Beach Hair Don't Care|Reef Cuts|Driftwood Barber","Polish|The Lacquer Room|Tip Top Nails|Glow Bar Beauty|Blush & Buff|Cuticle|Gel House|Lash & Lacquer|Pretty Please|Shimmer"],
+yoga:["Still Point Yoga|Lotus Room|Sun Salute|Inner Space|Tree Pose|The Mat|Namaste Studio|Open Sky Yoga|Breath & Bend|Quiet Mind","Ember Yoga|Sweat Lodge|Hot Mat|The Furnace|Inferno Flow|Thermal|Fire & Flow|Solar Yoga|Melt|Hundred Degrees","Empty Cup Dojo|Stone Garden|Mushin|Quiet Mountain|Bamboo Wind Dojo|One Breath|Still Water Dojo|Kensho|The Plain Room|Wabi Dojo","Core Collective|The Reformer Room|Align Pilates|Powerhouse|Spine & Spring|Centre Line|The Hundred|Balance Pilates|Long & Lean|Neutral Spine","The Third Eye|Moonrise Meditation|Om Sweet Om|Stillness|Deep Rest|Violet Hour|Mantra|The Quiet Room|Inner Light|Drift","Monstera Flow|The Greenhouse|Fern & Flow|Canopy Yoga|Wild Roots|Jungle Mat|Vine Pose|Rainforest Room|Leaf & Limb|Palm Shade Yoga"],
+arcade:["Pixel Palace|Game Over|Coin Drop|High Score|Insert Coin|Joystick Junction|Button Masher|Level Up Arcade|Extra Life|Player Two","Tilt|Silver Ball|Flipper's|Multiball Hall|The Plunger|Bumper City|Replay|Drain|Bonus Round Pinball|Wizard Mode","Eight Bit|Back to the 80s|CRT Club|Cartridge|Turbo Time|Neon Grid|Vector|Attract Mode|Rad Arcade|Synth City","GG Lounge|Clutch|Respawn|Frag House|Meta|The Lobby|Ping Zero|Carry|Top Frag Lounge|Ranked","Whizz Bang|Fun Factory|Giggle Zone|Ticket Town|Prize Planet|Zoom Zone|Happy Coins|Boing!|Wacky Arcade|Jackpot Junior","Headset|The Holodeck Club|Room Scale|Immersion|Other Worlds VR|Six Degrees|Polygon|Sim Space VR|Portal Room|Grid Runner"],
+clinic:["Elm Street Clinic|City Health|Dr. Amara's Practice|Northside Medical|The Family Practice|Wellspring Clinic|Greenway Health|Parkview Clinic|Harbour Medical|CarePoint","Bright Smile Dental|Molar & Co|The Tooth Room|Pearl Dental|Floss|Open Wide|Enamel|Gentle Dental|Crown & Bridge|Minty Fresh Dental","Paws & Claws|Happy Tails Vet|The Barking Lot|Whisker Clinic|Fur & Feather|Wet Nose Vets|Good Boy Clinic|Purrfect Health|Critter Care|Tail Waggers","Clear View|Spec Savvy|Second Sight|Focus Optical|Iris & Lens|Twenty Twenty|The Eye Room|Frame Game|Lens Lab|Bright Eyes","Back on Track|Motion Physio|Spring Physio|The Movement Clinic|Flex Physio|Good Form|Joint Effort|Loosen Up|Stride|Active Recovery","Corner Chemist|Pillbox|The Apothecary|Remedy|Good Health Pharmacy|Mortar & Pestle|Tonic|Cross Street Chemist|Dose|Well Pharmacy"],
+florist:["Petal & Stem|Daisy Chain|The Flower Cart|Wild Posy|Bloomsbury Flowers|Stem & Leaf|Fleur|Sweet Pea Florist|Buttercup|The Potting Shed","Bloom Theory|Studio Stem|Wilt & Bloom|Flora Form|Bud Lab|The Arrangement|Stemwork|Petal Press|Flower Hour|Vase","The Green Thumb|Trowel & Twine|Seed & Sprout|Potting Bench|Garden Gate|Wheelbarrow|The Greenhouse Shop|Dig It|Compost Corner|Bulb & Bloom","Prickly Pear|Spike|Succulent Studio|The Desert Shelf|Hug Me Not|Aloe There|Cacti Co|Sharp Plants|Sand & Spine|Saguaro","La Vie en Rose|Thorn & Petal|Maison de Roses|The Crimson Rose|Rosa|A Dozen Reds|Velvet Rose|English Rose|Rosewater|Petal Noir","Jungle Room|Palm & Fern|Monstera Mania|The Hothouse|Bird of Paradise|Frond|Tropic Leaf|Banana Leaf|Rainforest Plants|Humid"],
+bakery:["Golden Crust|Rise & Shine Bakery|The Rolling Pin|Flour Power|Crumb|Baker's Dozen|Oven Fresh|The Proving Room|Butter & Flour|Daily Bread","Mille-Feuille|Maison Sucre|La Petite Tarte|Choux|Madeleine|Sugar Plum Patisserie|Eclair de Lune|Creme|Le Macaron|Pain au Chocolat","Hole in One|Glazed & Confused|Dunk|Sprinkles|The Donut Hole|Ring Ring Donuts|Jelly Filled|Dough Nut|Round Things|Frosted","Wild Yeast|The Starter|Crust & Crumb|Levain|Old Dough|Hearth Bakery|Slow Rise|Batard|Tang|Miller's Loaf","Schmear|Everything Bagel Co|Boil & Bake|Lox Stock|The Hole Truth|Poppy Seed|Bagel Boss|Onion & Sesame|Uptown Bagels|Dozen Deli Bagels","Humble Pie|Pie Hole|Lattice|Sweetie Pie|Upper Crust Pies|Easy as Pie|Slice of Heaven|Cherry on Top|Crimp & Crust|Pie Eyed"],
+ramen:["Ramen Ichiban|Slurp|Tonkotsu House|Noodle Bar Ko|Broth & Bowl|Ramen Yokocho|Big Bowl|Menya|Shoyu|Nine Hour Broth","Omakase Eight|The Counter|Nigiri|Edomae|Ten Seats|Sushi Kaze|Itamae|Blue Wave Sushi|Toro|Shari","Taco Stand Uno|Al Pastor|La Ventana|Tacos Chido|El Trompo|Street Corner Tacos|Salsa Verde|Pico|Tacos Rapidos|La Plancha","Curry Leaf|Masala Box|Tandoor|Spice Route|Vindaloo Vic's|The Curry Pot|Saffron & Clove|Garam|Chutney|Turmeric","Pho Real|Noodle Alley|Broth Bros|Long Noodle|Pho Corner|Rice Stick|Slurp Street|Bun & Broth|Steam & Star Anise|Hanoi Bowl","Yoru|Kanpai|Lantern Alley|Sake no Hana|The Drunken Crane|Torii|Yakitori Ken|Nomiya|After Work Izakaya|Chochin"],
+records:["Spin Records|The Groove Yard|Wax Trax|Needle Drop|Side A|Crate Diggers|Vinyl Revival|The Record Room|B-Side|Hi-Fidelity","Tube & Tone|The Listening Room|Warm Sound Hi-Fi|Stylus|Woofer & Tweeter|Analogue Audio|Reference Level|Valve Sound|The Sweet Spot|Turntable Lab","Rewind|Mixtape|Chrome Tape|Side B Tapes|Pause & Record|The Cassette Deck|Dolby Days|Hiss|Auto Reverse|Spool","Blue Train Records|Kind of Vinyl|Bop Shop|Modal|Cool Struttin'|The Jazz Bin|Swing Street Records|Take Five|Hard Bop|Bird Lives","Feedback|Three Chords|Rat Records|Static|Spit & Vinyl|No Future Records|Loud Fast Rules|Safety Pin|Distortion|DIY or Die","Mirrorball Records|Boogie Nights Vinyl|Four on the Floor|Glitter Groove|Studio 45|Funk Junction|Hustle|Twelve Inch|Saturday Night Wax|Shake It"],
+dance:["Step Up Studio|Centre Stage|The Dance Floor|Motion Studio|Footwork|Studio B|Rhythm Room|Turn Out|Eight Count|The Sprung Floor","Swan Academy|Pointe|Arabesque|Petit Ballet|The Barre|Plie|Tutu School|Royal Step Ballet|Pirouette|Grand Jete","Break It Down|Cypher|The Lab|Pop & Lock|Fresh Kicks Crew|Top Rock|Boom Bap Studio|Six Step|Freestyle|Groove Theory","Salsa Caliente|Ritmo|Sabor|Havana Nights|Clave|La Pista|Mambo Room|Fuego|Dos Pasos|Azucar","The Grand Ballroom|Foxtrot|Tango Rouge|Waltz Hall|Quickstep|Strictly|Crystal Ballroom|Promenade|The Viennese|Dip & Twirl","Twinkle Toes|Tiny Tappers|Wiggle Room|Jump & Jive Juniors|Little Movers|Hop Skip Dance|Tap Tap Tap|Bouncy Feet|Mini Groovers|Happy Feet"],
+library:["Central Library|Maple Street Library|The Public Library|Riverside Branch|Carnegie Reading Room|Eastside Library|Founders Library|Northgate Branch|City Lending Library|Hillcrest Library","Blackstone Law Library|The Statute Room|Inns Library|Precedent|Casebook Library|Chancery Library|The Law Reports Room|Tort & Contract|Bar Library|Codex","Storytime Library|The Reading Rocket|Bookworm Burrow|Little Readers|Once Upon a Time Library|Picture Book Place|The Story Den|Rhyme Time|Caterpillar Corner|Pages & Pals","City Archive|The Stacks|Records Office|The Muniment Room|Deep Storage|Box 47|Paper Trail Archive|The Repository|Microfilm Room|Acid-Free","Mediatheque|The Listening Library|Screen & Sound|AV Room|Digital Commons|The Media Lab|Stream|Open Source Library|Pixel Library|Play & Borrow","The Reading Room|Athenaeum|Lamp & Leather|The Quiet Study|Scholars' Room|Oak Room|Folio Club|The Long Table|Members' Library|Vellum Room"],
+classroom:["Room 12|Class 4B|Homeroom|Room 101|Mr. Okoro's Class|Year Six|Form Room|Ms. Park's Class|Study Hall|Room 7","The Art Room|Room A1|Paint Pots|Clay Corner|The Easel Room|Art Block|Sketch Club|Ms. Bloom's Art|Room 3 Art|The Kiln Room","The Music Room|Practice Room 2|Treble Clef|Band Room|Do Re Mi|Choir Room|Major Scale|The Recorder Room|Mr. Vale's Music|Allegro","Lab 2|The Science Room|Bunsen|Periodic Table|Room S4|Dr. Ito's Science|Beaker Class|Hypothesis|Element 12|The Fume Cupboard","Busy Bees|Little Ducklings|Sunshine Class|Rainbow Room|Tiny Tots|Ladybird Class|Caterpillars|Acorn Class|Jellybean Room|Butterfly Class","Evening Institute|Night Class|Adult Ed Room 5|The Late Lecture|Second Chance School|After Hours Academy|Moonlight Classes|Room 9 Evenings|Twilight College|Lamp Light School"],
+lab:["Lab 3|Halden Research|Northlight Labs|The Wet Lab|Assay|Bench 12|Petri|Meridian Labs|Lab Annex|Sample Room","Reagent|The Fume Hood|Titration Lab|Catalyst|Mole Lab|Volatile|Exotherm|Organic Chem Lab|Flask & Burette|Precipitate","The Herbarium|Seedbank|Chlorophyll Lab|Root & Shoot|Photosynthesis Lab|The Propagation Room|Stamen|Greenhouse Lab|Xylem|Sprout Lab","Servo|Bolt & Byte|Actuator Lab|The Bot Shop|Gear Lab|Torque|Sensor Works|Mech Lab|Gripper|Automaton","The Cavendish Room|Pendulum|Quanta|Optics Lab|Newton's Bench|Vector Lab|The Cloud Chamber|Ohm's Lab|Lens & Prism|Inertia","Class 100|ISO 5|Particle Free|The Bunny Suit|Clean Bay 2|Wafer Room|Zero Dust|Airlock|Fab 3|Sterile Suite"],
+server:["Rack Room A|Data Hall 1|Server Room 3|The Cage|Colo Suite 4|Machine Room|Node Hall|Uptime|The Cold Aisle|Core Room","System Room 360|Big Iron|The Tape Vault|Batch Hall|Punch Card Room|Core Memory|Mainframe Hall B|Reel to Reel|The Console Room|Operator's Bay","Hash House|Block Farm|The Rig Room|Proof of Work|Nonce|Coin Mine|Hot Wallet|GPU Cave|The Mining Shed|Hashrate","Exchange 4|The Switch Room|Trunk Line|Dial Tone|Central Office|Fibre Hall|The Frame Room|Carrier Suite|Crossbar|Meet-Me Room","Tensor Hall|The Cluster|Gradient|Inference Bay|Node 64|Epoch|Parallel|Big Compute|Training Hall|Kernel","The Vault|Cold Storage|Backup Site B|Bunker 2|Off-Site|The Strongroom|Air Gap|Snapshot|Deep Archive|Failover"],
+hotel:["Room 204|Room 311|Room 118|Room 407|Room 512|Room 226|Room 303|Room 609|Room 115|Room 420","The Juniper Suite|Room No. 7|The Indigo Room|The Fig Suite|Velvet Room|The Atlas Suite|The Wren Room|Suite Noir|The Sage Room|The Heron Suite","Starlite Motel|Sunset Motor Inn|The Roadrunner|Cactus Motel|Lucky 7 Motel|Blue Swallow Inn|Wagon Wheel Motel|Vacancy Inn|Sleepy Hollow Motel|Route Motel","Ocean View Suite|The Cabana|Sandy Toes Suite|Sea Breeze Room|The Lagoon Suite|Palm Villa|Coral Room|Driftwood Suite|Sunrise Villa|The Hammock Suite","Executive King|Business Twin 12|The Commuter|Express Room 8|Corporate Suite|Layover Inn|The Boardroom Suite|Gateway Hotel|Transit Room|Standard Double","The Royal Suite|The Ambassador|The Regent Suite|Grand Imperial|The Duchess Suite|The Savoyard|Palace Suite|The Windsor Room|The Empress|Belle Epoque Suite"],
+bank:["First City Bank|Union Savings|Harbour Bank|Citizens Trust|Merchant Bank|Northern Savings|Commonwealth Bank & Trust|Keystone Bank|Liberty Savings|Pioneer Bank","Neighbours Credit Union|Teachers' Mutual|Common Cents|Co-op Savings|Members First|Unity Credit Union|People's Mutual|Workers' Savings|Evergreen Credit Union|Fair Share","Bullion & Co|The Gold Room|Karat|Ingot Exchange|Goldsmith's|Fort Aurum|Troy Ounce|Assay Office|Midas Exchange|Sovereign Gold","Quick Cash|Payday Corner|EZ Money|Cash Now|Instant Loans|Money Stop|Fast Funds|Speedy Cash|The Cash Counter|Dollar Dash","Coutsworth & Co|Hargreave Private|Lombard House|Sterling & Vane|The Discreet Bank|Ashdown Trust|Pembroke Wealth|Old Money Bank|Rothwell & Sons|Blackfriars Private","Main Post Office|Station B Post|Parcel Corner|The Mail Room|Stamp & Send|Post Office No. 4|Royal Street Post|Letterbox|First Class Post|Sorting Office"],
+grocery:["Fresh Market|Corner Grocer|Green Basket|Daily Market|Harvest Foods|The Pantry|Good Food Market|Main Street Grocery|Apple Cart|Neighbourhood Market","Lucky Star Deli|Sunny's Bodega|24/7 Corner|La Esquina Market|Cat on the Counter|Three Brothers Deli|Avenue Mini Mart|Papi's Grocery|Midnight Bodega|Bacon Egg & Cheese","Root & Branch|The Whole Beet|Kale & Hearty|Honest Greens|Earth Basket|Seed & Bean|Good Soil Market|Loose Leaf Grocer|Bulk Bin|Wild Carrot","Golden Dragon Market|Lucky Bamboo Mart|Jade Garden Grocer|Eight Treasures|Lotus Mart|Red Lantern Market|Fortune Foods|Rice Bowl Mart|Star Anise Market|Ginger & Soy","Salami & Sons|The Cured Meat Co|Pickle Barrel|Brine|Rye & Mustard|Old World Deli|Cheese & Charcuterie|Prosciutto|Slice Deli|Olive Branch","Bargain Barn|Penny Pincher|Cheap & Cheerful|Price Drop Plus|Half Off Foods|Dollar Basket|Save More|Rock Bottom|Deal Depot|Thrifty Mart"],
+cinema:["The Regal|Starlight Cinema|The Majestic|Picture House|Odeon Royale|The Rialto|Silver Screen|Empire Cinema|The Bijou|Luxe Pictures","Cinema Verite|The Projection Room|Nouvelle Vague|Reel Arts|The Third Act|Subtitle|Kino|Frame by Frame|The Long Take|Auteur","The Orpheum|Grand Palace Theatre|The Alhambra|Gaiety Theatre|The Paramount|Lyric Theatre|The Tivoli|Roxy|The Coronet|Hippodrome","Popcorn Party|Movie Nite|Sing-Along Cinema|Pyjama Pictures|Flick Fest|Blanket Fort Films|Pizza & a Movie|Midnight Movies|Quote-Along|Double Feature","Star Dome|The Orrery|Cosmos Theatre|Night Sky Dome|Zenith|Nebula|Deep Field|Celestial|The Observatory Dome|Polaris","The Screening Room|Private View|Dailies|Rough Cut|The Edit Suite|Preview Theatre|Final Cut|Rushes|The Green Room|Cast & Crew"],
+vacant:["Unit to let|Available now|Prime retail space|Enquire within|Space for lease|Your name here|Opening soon?|Ready to occupy|Flexible lease|Call the agent","For rent|Now letting|Rent me|Short lets welcome|Viewing by appointment|Keys at the office|First month free|Available immediately|No fees|Ask about this unit","Pardon our dust|Works in progress|Refit under way|Hard hats only|Back soon|New floors coming|Mind the ladder|Under construction|Contractors on site|Wet plaster","Storage Unit 9|The Back Room|Lock-up B|Dead stock|Lost property|The Junk Room|Box Room|Overflow store|Archive boxes|Forgotten things","Bare shell|Shell and core|Back to brick|Blank slate|Gutted|Raw space|Nothing but walls|White box|Empty floor|Ready for fit-out","Wet paint|Freshly decorated|Just painted|New coat|Do not touch|Magnolia throughout|Painted last week|Drying|Move-in ready|Smells of paint"]
+};
+/* name library: people, surnames and odd words, combined with a noun for each tenant type and version */
+const N_FIRST="Jacob|Maya|Otis|Priya|Lena|Hugo|Imani|Felix|Nora|Theo|Aiko|Bruno|Clara|Dev|Esme|Farid|Greta|Hank|Ines|Jonah|Kira|Luca|Mabel|Nico|Olive|Pablo|Quinn|Rosa|Sami|Tessa|Uma|Viktor|Wren|Xavi|Yara|Zeke|Ada|Basil|Cora|Dmitri|Edie|Finn|Gus|Hattie|Ivo|June|Kofi|Lottie|Milo|Nell|Omar|Pearl|Rafa|Sunny|Tariq|Una|Vera|Walt|Ximena|Yusuf|Zadie|Abel|Bea|Cyrus|Dot|Enzo|Flora|Gideon|Hana|Ike|Jules|Kit|Lars|Mina|Ned|Opal|Percy|Ruth|Silas|Tilly|Ugo|Vida|Wes|Yoko|Zora|Alma|Boris|Celia|Darius|Elsa|Fitz|Gia|Homer|Iris|Jasper|Kaz|Lila|Moses|Nadia|Ozzie|Pia|Ravi|Stella|Tobias|Ursula|Vince|Winnie|Yael|Amos|Birdie|Cal|Delia|Emeka|Fern|Gil|Hazel|Idris|Joy|Kenji|Lou|Marta|Nils|Odette|Pax|Reggie|Soraya|Tuan|Vita|Wanda|Arlo|Bettina|Chidi|Dolores|Eamon|Freya|Goran|Hilda|Ismael|Josie|Kwame|Lupe|Mateo|Ngozi|Orla|Petra|Rocco|Saoirse|Teodor|Valentina|Wilf|Agnes|Benji|Carmen|Dashiell|Etta|Fabio|Gwen|Hiro|Ingrid|Jamal|Kalinda|Leif|Margot|Nasir|Ottoline|Paloma|Rufus|Sven|Thea|Vern|Zelda".split('|');
+const N_SUR="Okafor|Lindqvist|Marlowe|Tanaka|Reyes|Abara|Novak|Hollis|Castellano|Whitlock|Pemberton|Adeyemi|Brandt|Carvalho|Dunmore|Eklund|Fairweather|Garza|Haddad|Ibarra|Jankowski|Kowalczyk|Lachance|Mbeki|Nakamura|Oyelaran|Pryce|Quimby|Rasmussen|Sato|Thackeray|Umeh|Vasquez|Wainwright|Yamada|Zielinski|Ashby|Bellamy|Crane|Delacroix|Everly|Finch|Greaves|Hartwell|Inoue|Jessop|Kettle|Lockridge|Mercer|Nettle|Oakes|Pellham|Quill|Rook|Sorrel|Tindall|Underhill|Voss|Wren|Yardley|Abernathy|Bianchi|Chowdhury|Dragomir|Esposito|Fofanah|Grimaldi|Hashemi|Ivanova|Jorgensen|Kapoor|Lombardi|Moreau|Nwosu|Obradovic|Petrov|Rahman|Schofield|Tran|Uzun|Vandermeer|Winterbourne|Xu|Yilmaz|Zamora|Applegate|Birtwistle|Cobbold|Drinkwater|Entwistle|Featherstone|Gooch|Higginbotham|Jellicoe|Kirkby|Longbottom|Micklethwait|Nuttall|Ogilvy|Postlethwaite|Ramsbottom|Shufflebottom|Thistlewood|Uttley|Winterbottom|Arkwright|Bramble|Copperfield|Dankworth|Elderberry|Fothergill|Gladstone|Honeywell|Kipling|Larkspur|Mossop|Pickles|Quince|Rumbold|Stubbs|Tiddington|Wigglesworth".split('|');
+const N_WORD="Cabbage|Biscuit|Thimble|Pickle|Marmalade|Badger|Turnip|Noodle|Pebble|Mustard|Otter|Parsnip|Waffle|Bramble|Crumpet|Gherkin|Juniper|Kipper|Lentil|Moth|Nutmeg|Ostrich|Peanut|Quince|Radish|Sprout|Toffee|Walnut|Yam|Acorn|Bumble|Clover|Dumpling|Fig|Goose|Hedgehog|Jellybean|Kettle|Lemon|Mango|Newt|Onion|Pigeon|Rhubarb|Sardine|Teapot|Velvet|Whisker|Anchovy|Beetroot|Custard|Doorknob|Eggplant|Ferret|Gumdrop|Honeybee|Inkpot|Jigsaw|Kumquat|Lobster|Mitten|Nettle|Olive|Pancake|Raccoon|Snail|Truffle|Umbrella|Vinegar|Wombat|Apricot|Button|Cricket|Dandelion|Elbow|Flapjack|Gravy|Hiccup|Igloo|Jackdaw|Kazoo|Lark|Magpie|Napkin|Oatcake|Pumpkin|Quokka|Ribbon|Sock|Tadpole|Violet|Wigwam|Yo-Yo|Zucchini|Artichoke|Bagpipe|Cobweb|Doughnut|Earwig|Fennel|Gizmo|Haddock|Inkwell|Jumble|Kiwi|Ladle|Mackerel|Narwhal|Oyster|Paprika|Quail|Rooster|Scallion|Tambourine|Urchin|Vole|Widget|Yeti|Zebra|Barnacle|Chutney|Dingo|Emu|Fiddle|Gecko|Hamster|Iguana|Jalapeno|Kale|Llama|Mongoose|Nougat|Okra|Penguin|Rutabaga|Shallot|Toucan|Wasabi|Yak|Brisket|Caramel|Dewdrop|Falafel|Goblin|Humbug|Marzipan|Pretzel|Sherbet|Tinsel|Wizard|Puddle|Bubble|Sparrow|Tugboat|Lantern|Comet|Saturn|Foxglove|Mulberry|Starling|Tortoise|Possum|Marigold|Cinnamon|Pistachio|Bluebell|Thunder|Moonbeam|Driftwood|Peppercorn|Buttercup|Snowdrop|Firefly|Tumbleweed".split('|');
+const N_KIND={
+office:"Office|Associates|Partners|Group|Consulting;Labs|Studio|HQ|Software|Apps;Law Office|Solicitors|Legal|Law Firm;Design Studio|Creative|Design Co|Branding;Accounting|Bookkeeping|Tax Services|Accountants;Capital|Trading|Securities|Investments",
+apartment:"Apartment|Flat|Place;Loft|Warehouse Loft;Flat|Apartment|Place;Pad|Bachelor Pad|Apartment;Flat|Digs|Room;Residence|Apartment|Home",
+cafe:"Cafe|Coffee Shop|Coffee House;Espresso Bar|Coffee Roasters|Espresso;Tea House|Tea Room|Teas;Diner|Lunch Counter|Luncheonette;Book Cafe|Reading Cafe;Juice Bar|Smoothie Bar|Juicery",
+restaurant:"Restaurant|Bistro|Dining Room|Kitchen;Trattoria|Pizzeria|Osteria;Sushi|Sushi Bar;Diner|Grill|Burgers;Taqueria|Cantina|Tacos;Steakhouse|Chophouse|Grill",
+gym:"Gym|Fitness|Fitness Club;Boxing Gym|Boxing Club;Spin Studio|Cycle Club;Climbing Gym|Bouldering|Climbing Wall;Barbell Club|Iron Gym|Powerlifting;Health Club|Wellness Club",
+bookshop:"Books|Bookshop|Booksellers;Comics|Comic Shop|Comics & Games;Rare Books|Antiquarian Books|Old Books;Children's Books|Kids' Bookshop|Storybooks;Art Books|Zines & Prints|Print Shop;Maps & Travel Books|Map Shop|Maps",
+bar:"Bar|Cocktail Bar|Lounge;Pub|Tavern|Alehouse;Tiki Bar|Tiki Lounge;Wine Bar|Wine Cellar|Wines;Jazz Club|Jazz Bar;Sports Bar|Bar & Grill",
+studio:"Art Studio|Studio|Painting Studio;Atelier|Fine Art Atelier;Street Art Studio|Mural Studio|Spray Studio;Kids' Art Club|Art School|Craft Club;Gallery|Gallery Studio|Fine Art;Painting Loft|Studio Loft",
+laundry:"Laundromat|Laundry|Wash & Fold;Launderette|Retro Launderette;Coin Laundry|Coin-Op;Eco Laundry|Green Laundry;Bubble Wash|Suds|Soap & Suds;24 Hour Laundry|All-Night Laundry",
+barber:"Barber Shop|Barbers|Haircuts;Hair Salon|Salon|Hair Studio;Gentlemen's Barber|Shaving Parlour|Grooming;Fade Shop|Cuts|Clipper Shop;Surf Cuts|Beach Barber;Nail Bar|Beauty Bar|Nails",
+yoga:"Yoga Studio|Yoga;Hot Yoga|Hot Yoga Studio;Zen Dojo|Dojo;Pilates Studio|Pilates;Meditation Room|Meditation Centre;Jungle Yoga|Garden Yoga",
+arcade:"Arcade|Amusements|Games;Pinball Hall|Pinball;Retro Arcade|Classic Games;Esports Lounge|Gaming Lounge;Family Fun Arcade|Fun Zone;VR Arcade|VR Lounge",
+clinic:"Clinic|Medical Practice|Family Doctor|Surgery;Dental Practice|Dentistry|Dental Clinic;Veterinary Clinic|Animal Hospital|Vets|Pet Clinic;Opticians|Eye Care|Eyewear;Physiotherapy|Physio Clinic|Sports Injury Clinic;Pharmacy|Chemist|Drugstore",
+florist:"Florist|Flowers|Flower Shop;Floral Studio|Blooms|Floral Design;Garden Shop|Garden Centre|Seeds & Bulbs;Cactus Shop|Succulents|Cacti;Rose Shop|Roses;Tropical Plants|Plant Shop|Houseplants",
+bakery:"Bakery|Bakehouse|Bakes;Patisserie|Pastries;Donuts|Donut Shop;Sourdough|Bread Co|Loaves;Bagels|Bagel Shop;Pie Shop|Pies",
+ramen:"Ramen|Ramen Bar|Noodle House;Sushi Counter|Omakase;Taco Stand|Tacos;Curry House|Curry|Tandoori;Pho|Noodle Bar|Noodles;Izakaya|Yakitori",
+records:"Records|Record Shop|Vinyl;Hi-Fi|Audio|Stereo;Tapes|Cassettes;Jazz Records|Jazz Vinyl;Punk Records|Indie Records;Disco Records|Dance Records",
+dance:"Dance Studio|School of Dance|Dance Academy;Ballet School|Ballet Academy;Hip Hop Studio|Street Dance;Salsa Club|Latin Dance;Ballroom|Ballroom Academy;Kids' Dance|Tiny Dancers",
+library:"Library|Public Library|Memorial Library;Law Library|Legal Library;Children's Library|Story Library;Archive|Archives|Records Office;Media Library|Film & Sound Library;Reading Room|Study",
+classroom:"Class|Classroom|Form;Art Class|Art Room;Music Class|Music Room;Science Class|Science Lab;Nursery|Kindergarten|Preschool;Night School|Evening Class",
+lab:"Laboratory|Labs|Research;Chemistry Lab|Chemicals|Chem Lab;Botany Lab|Plant Sciences;Robotics|Robotics Lab;Physics Lab|Instruments|Optics;Clean Room|Microfab",
+server:"Data Centre|Hosting|Server Room;Mainframe Hall|Computing;Mining Farm|Crypto Mine;Telecom Exchange|Telecom;Compute Cluster|Supercomputing;Data Vault|Backup Vault",
+hotel:"Room|Guest Room;Boutique Suite|Suite;Motel|Motor Inn|Motor Lodge;Resort Suite|Beach Villa|Cabana;Business Hotel|Inn|Hotel;Grand Suite|Royal Suite|Penthouse",
+bank:"Bank|Savings Bank|Trust;Credit Union|Mutual|Building Society;Gold Exchange|Bullion|Gold Buyers;Cash Loans|Payday Loans|Cheque Cashing;Private Bank|Wealth|Private Banking;Post Office|Parcel Office",
+grocery:"Grocery|Market|Food Store|Grocers;Bodega|Corner Store|Mini Mart;Organic Market|Wholefoods|Greengrocer;Asian Market|Supermarket|Oriental Grocer;Delicatessen|Deli;Discount Foods|Bargain Market",
+cinema:"Cinema|Picture House|Pictures;Arthouse Cinema|Film Club;Old Theatre|Picture Palace;Movie Night|Movie Club;Planetarium|Star Dome;Screening Room|Preview Theatre"
+};
+/* which name shapes a type uses: F "Jacob's X", W "Cabbage's X", S "Okafor X", D "Cabbage & Thimble X", H "The Cabbage X", P "Jacob & Maya's X", A "The Okafor X", T "Ms. Okafor's X" */
+const N_SHAPE={apartment:'FFFPA',classroom:'T',hotel:'HHWS',library:'SSHW',server:'SSHW',lab:'SSWH',bank:'SSWD',cinema:'HHWSF'};
+const nmix=(n,s)=>{let x=(n+Math.imul(s+1,0x9e3779b1))>>>0;x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;return x>>>0};
+const poss=n=>n+"'s";
+function rname(room){
+  const n=room.ns||0,at=(a,s)=>a[nmix(n,s)%a.length],own=((NAMES[room.type]||[])[room.v]||'').split('|');
+  const kinds=N_KIND[room.type];
+  if(!kinds||nmix(n,9)%100<22)return own[0]?own[nmix(n,8)%own.length]:vname(room);
+  const noun=at(kinds.split(';')[room.v].split('|'),1),sh=at(N_SHAPE[room.type]||'FFWWSD',2),f=at(N_FIRST,3),w=at(N_WORD,4),s=at(N_SUR,5);
+  switch(sh){
+    case'F':return poss(f)+' '+noun;
+    case'W':return poss(w)+' '+noun;
+    case'S':return s+' '+noun;
+    case'D':{let w2=at(N_WORD,6);if(w2===w)w2=at(N_WORD,7);return w+' & '+w2+' '+noun}
+    case'H':return'The '+w+' '+noun;
+    case'P':{let f2=at(N_FIRST,6);if(f2===f)f2=at(N_FIRST,7);return f+' & '+poss(f2)+' '+noun}
+    case'A':return'The '+s+' '+noun;
+    case'T':return at(['Ms.','Mr.','Mrs.','Dr.','Miss','Mx.'],6)+' '+poss(s)+' '+noun;
+  }
+  return own[0]||vname(room);
+}
 const TYPES=Object.keys(BIZ);
 const DEFAULT=['apartment','studio','apartment','apartment','office','office','gym','office','cafe','bookshop','restaurant','bar'];
 const VERB={type:'at a desk',sleep:'asleep',eat:'at a table',run:'on the treadmill',lift:'lifting',dance:'dancing',paint:'painting',walk:'walking',drink:'having a drink',browse:'browsing',read:'reading',work:'working',sit:'on the sofa',phone:'on the phone',box:'at the punching bag',stretch:'stretching',stand:'standing'};
@@ -1181,17 +1312,19 @@ const VERB={type:'at a desk',sleep:'asleep',eat:'at a table',run:'on the treadmi
 /* ---------- rooms and agents ---------- */
 let rooms=[];const ALL={};
 const UPPER=['apartment','apartment','apartment','office','office','studio','yoga','clinic','hotel','hotel','lab','library','dance','classroom','server'];
-const homeType=(f,c)=>f<=3?DEFAULT[(3-f)*COLS+c]:pick(UPPER);
-const setVar=(room,v)=>{room.v=v;room.i=room.i0+v*101};
+const STREETS=['cafe','restaurant','bar','bookshop','bakery','florist','grocery','barber','laundry','records','ramen','arcade','bank','clinic','cinema'];
+const homeType=(f,c)=>f<=3&&c<4?DEFAULT[(3-f)*4+c]:f===1?pick(STREETS):pick(UPPER);
+const setVar=(room,v)=>{room.v=v;room.i=room.i0+v*101;room.ns=Math.random()*1e6|0};
 function placeRooms(){
   const list=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    const f=ROWS-r,key=f+'ABCD'[c],x=BX+WALL+c*(RW+WALL),y=BY+WALL+r*(RH+WALL);let room=ALL[key];
+    const f=ROWS-r,key=f+'ABCDEFGHIJKL'[c],x=BX+WALL+c*(RW+WALL),y=BY+WALL+r*(RH+WALL);let room=ALL[key];
     if(!room){
       const m=saved&&saved.modes&&saved.modes[key],t=saved&&saved.types&&saved.types[key];
-      room=ALL[key]={i:f*COLS+c,i0:f*COLS+c,v:0,key,f,c,r,x,y,name:'Unit '+key,type:'vacant',slots:[],agents:[],spots:{},doorT:0,lit:false,mode:['auto','on','off'].includes(m)?m:'auto',st:{}};
+      room=ALL[key]={i:c<4?f*4+c:f*12+c+500,i0:c<4?f*4+c:f*12+c+500,v:0,key,f,c,r,x,y,name:'Unit '+key,type:'vacant',slots:[],agents:[],spots:{},doorT:0,lit:false,mode:['auto','on','off'].includes(m)?m:'auto',st:{}};
       setType(room,BIZ[t]?t:homeType(f,c));
       const sv=saved&&saved.vars&&saved.vars[key];if(sv>0&&sv<NV)setVar(room,sv|0);
+      const sn=saved&&saved.names&&saved.names[key];if(sn>=0)room.ns=sn|0;
     }else if(!rooms.includes(room))resync(room);
     room.r=r;room.x=x;room.y=y;list.push(room);
   }
@@ -1200,7 +1333,7 @@ function placeRooms(){
 const hour=()=>S.t/60;
 
 function setType(room,type){
-  const b=BIZ[type];room.type=type;room.biz=b;room.agents=[];room.slots=[];room.spots={};room.st={};
+  const b=BIZ[type];room.type=type;room.biz=b;room.ns=Math.random()*1e6|0;room.agents=[];room.slots=[];room.spots={};room.st={};
   for(const k in b.spots)room.spots[k]=Object.assign({by:null},b.spots[k]);
   b.roles.forEach(role=>{for(let i=0;i<role.n;i++)room.slots.push({role,i,shift:role.flow?0:(Math.random()*2-1)*(role.stagger??.3),look:role.flow?null:mkLook(role.look),agent:null,cool:0,ph:null})});
   if(b.init)b.init(room);
@@ -1293,35 +1426,126 @@ function drawRoom(room){
 
 /* ---------- facade (static) ---------- */
 let fc,LA,LB,ROOF,TANKX,BULKX,ACX,ANTX;
+const shades=c=>{const q=hex(c),Wh=[255,255,255],K=[0,0,0];return[toHex(...mix(q,Wh,.5)),toHex(...mix(q,Wh,.28)),c,toHex(...mix(q,K,.1)),toHex(...mix(q,K,.22)),toHex(...mix(q,K,.34))]};
+const FSTY={
+  brick:{name:'Red brick',pat:'brick',wall:'#8a5544',trim:'#cbbda6',plinth:'#8f8a82',frame:'#3a3028',sur:'stone',roof:'cornice'},
+  wood:{name:'Clapboard',pat:'clap',wall:'#6f8fa6',trim:'#f4f1ea',plinth:'#8f8a82',frame:'#2c3345',sur:'wood',roof:'mansard',roofc:'#4a4f5a'},
+  tudor:{name:'Tudor',pat:'tudor',wall:'#e9e0c8',trim:'#4a3426',plinth:'#6b6258',frame:'#22150e',sur:'wood',roof:'mansard',roofc:'#7a4a30'},
+  stucco:{name:'Stucco',pat:'smooth',wall:'#e8a98a',trim:'#f4f1ea',plinth:'#b9b2a6',frame:'#2f5a55',sur:'shutter',shut:'#3d6a5a',roof:'mansard',roofc:'#b5603c'},
+  tile:{name:'Tiled',pat:'tile',wall:'#f1eee6',trim:'#e6dfcf',plinth:'#8f8a82',frame:'#1f2a44',sur:'stone',roof:'cornice'},
+  deco:{name:'Art deco',pat:'block',wall:'#d6ccb6',trim:'#e6dfcf',plinth:'#a8a090',frame:'#33363d',sur:'stone',roof:'step',deco:1},
+  concrete:{name:'Concrete',pat:'board',wall:'#8e9096',trim:'#a2a5ac',plinth:'#6c6e73',frame:'#22232b',sur:'thin',roof:'flat'},
+  glass:{name:'Glass',pat:'panel',wall:'#27303c',trim:'#55606e',plinth:'#3a3d44',frame:'#15181e',sur:'thin',roof:'flat'},
+  metal:{name:'Metal',pat:'rib',wall:'#c8553d',trim:'#3a3d44',plinth:'#55585f',frame:'#15181e',sur:'thin',roof:'flat'}
+};
+function facadeWall(F,Wc){
+  R(BX,BY,BW,BH,Wc[2]);
+  if(F.pat==='brick'){
+    for(let y=BY,row=0;y<GY;y+=2,row++){
+      for(let x=BX+(row%2?2:0)-4;x<BX+BW;x+=4){
+        const h=hash(x*13.3+row*71.7);
+        if(h>.84)R(x+.5,y,3.5,1.5,Wc[1]);else if(h<.13)R(x+.5,y,3.5,1.5,Wc[4]);else if(h>.5&&h<.57)R(x+.5,y,3.5,1.5,Wc[3]);
+        R(x+.5,y,3.5,.5,'rgba(255,255,255,.06)');R(x,y,.5,1.5,Wc[5]);
+      }
+      R(BX,y+1.5,BW,.5,Wc[5]);
+    }
+  }else if(F.pat==='block'){
+    for(let y=BY,row=0;y<GY;y+=6,row++){
+      for(let x=BX+(row%2?7:0)-14;x<BX+BW;x+=14){
+        const h=hash(x*7.1+row*31.3);
+        if(h>.7)R(x+.5,y,13.5,5.5,Wc[1]);else if(h<.25)R(x+.5,y,13.5,5.5,Wc[3]);
+        R(x+.5,y,13.5,.5,'rgba(255,255,255,.1)');R(x,y,.5,5.5,Wc[5]);
+        for(let k=0;k<3;k++)R(x+1+fl(hash(x+k+row)*11),y+1+fl(hash(x*3+k)*3.5),1.5,.5,'rgba(0,0,0,.07)');
+      }
+      R(BX,y+5.5,BW,.5,Wc[5]);
+    }
+  }else if(F.pat==='smooth'){
+    for(let i=0;i<700;i++)R(BX+fl(hash(i+11)*BW),BY+fl(hash(i*3+7)*BH),.5+(i%3)*.5,.5,i%2?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)');
+    for(let y=BY+WALL/2;y<GY;y+=RH+WALL){R(BX,y-1,BW,2,Wc[1]);R(BX,y+1,BW,.5,Wc[4])}
+    for(let i=0;i<24;i++){const x=BX+fl(hash(i+70)*BW),y=BY+fl(hash(i+80)*BH);R(x,y,.5,6+fl(hash(i)*14),'rgba(0,0,0,.06)')}
+  }else if(F.pat==='board'){
+    for(let x=BX;x<BX+BW;x+=3){R(x,BY,.5,BH,'rgba(0,0,0,.09)');if(hash(x)>.6)R(x+.5,BY,2.5,BH,hash(x*3)>.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)')}
+    for(let y=BY+16;y<GY;y+=16){R(BX,y,BW,.5,Wc[5]);R(BX,y+.5,BW,.5,'rgba(255,255,255,.08)');for(let x=BX+8;x<BX+BW;x+=24)disc(x,y-8,.5,Wc[5])}
+    for(let i=0;i<30;i++){const x=BX+fl(hash(i+40)*BW),y=BY+fl(hash(i+50)*BH);R(x,y,1,8+fl(hash(i)*20),'rgba(0,0,0,.07)')}
+  }else if(F.pat==='clap'){
+    for(let y=BY,row=0;y<GY;y+=3,row++){R(BX,y,BW,.5,'rgba(255,255,255,.12)');R(BX,y+2.5,BW,.5,Wc[5]);R(BX,y+2,BW,.5,Wc[4]);for(let k=0;k<5;k++){const x=BX+fl(hash(row*7+k)*BW);R(x,y,.5,2.5,Wc[4])}if(hash(row)>.7)R(BX,y+.5,BW,1.5,'rgba(0,0,0,.04)')}
+    R(BX,BY,3,BH,'#f4f1ea');R(BX+BW-3,BY,3,BH,'#f4f1ea');R(BX+2.5,BY,.5,BH,'rgba(0,0,0,.2)');R(BX+BW-3,BY,.5,BH,'rgba(0,0,0,.2)');
+  }else if(F.pat==='tudor'){
+    const tb='#4a3426',td='#33221a';
+    for(let i=0;i<500;i++)R(BX+fl(hash(i+11)*BW),BY+fl(hash(i*3+7)*BH),.5+(i%3)*.5,.5,i%2?'rgba(0,0,0,.05)':'rgba(255,255,255,.1)');
+    for(let k=0;k<=ROWS;k++){const y=BY+k*(RH+WALL);R(BX,y,BW,1.5,tb);R(BX,y+1.5,BW,.5,td);R(BX,y+WALL-2,BW,1.5,tb);R(BX,y+WALL-.5,BW,.5,td);for(let x=BX+6;x<BX+BW;x+=13){R(x,y+2,1.5,WALL-4,tb);R(x+1.5,y+2,.5,WALL-4,td)}}
+    for(let c=0;c<=COLS;c++){const x=BX+c*(RW+WALL);R(x,BY,1.5,BH,tb);R(x+WALL-1.5,BY,1.5,BH,tb);R(x+1.5,BY,.5,BH,td);
+      for(let k=0;k<ROWS;k++){const y=BY+WALL+k*(RH+WALL),d=(c+k)%2;for(let j=0;j<RH;j+=.5){const t=j/RH,xx=x+1.5+(d?t:1-t)*3.5;R(fl(xx),y+j,1.5,.5,tb)}R(x+1.5,y+RH/2-.5,WALL-3,1.5,tb)}}
+  }else if(F.pat==='tile'){
+    const b1='#2f6fb0',b2='#8fb8de',gr='#cfc8ba';
+    for(let y=BY,iy=0;y<GY;y+=4,iy++)for(let x=BX,ix=0;x<BX+BW;x+=4,ix++){
+      if((ix+iy)%2){R(x+2,y+1,.5,2.5,b1);R(x+1,y+2,2.5,.5,b1);R(x+.5,y+.5,.5,.5,b2);R(x+3.5,y+3.5,.5,.5,b2)}else{R(x+1,y+1,2.5,2.5,b2);R(x+1.5,y+1.5,1.5,1.5,'#f1eee6');R(x+2,y+2,.5,.5,b1)}
+      R(x,y,.5,4,gr);R(x,y,4,.5,gr)}
+    for(let k=0;k<=ROWS;k++){const y=BY+k*(RH+WALL)+WALL/2-1;R(BX,y,BW,2,b1);R(BX,y,BW,.5,b2)}
+  }else if(F.pat==='rib'){
+    for(let x=BX;x<BX+BW;x+=2){R(x,BY,.5,BH,Wc[4]);R(x+.5,BY,.5,BH,Wc[1])}
+    for(let k=0;k<=ROWS;k++){const y=BY+k*(RH+WALL)+WALL/2;R(BX,y-.5,BW,1,Wc[5]);R(BX,y+.5,BW,.5,Wc[1]);for(let x=BX+4;x<BX+BW;x+=8)R(x,y-1.5,.5,.5,Wc[0])}
+    R(BX,BY+BH-WALL-RH*.5,BW,0,'#000');for(let i=0;i<26;i++){const x=BX+fl(hash(i+40)*BW),y=BY+fl(hash(i+50)*BH);R(x,y,1,6+fl(hash(i)*18),'rgba(60,20,0,.12)')}
+  }else{
+    for(let y=BY;y<GY;y+=8){for(let x=BX;x<BX+BW;x+=13){const h=hash(x*3.3+y*1.7);R(x+.5,y+.5,12.5,7.5,h>.6?'#3d5870':h<.2?'#2c4258':'#35506a');R(x+.5,y+.5,12.5,.5,'rgba(255,255,255,.14)');if(h>.75)for(let k=0;k<4;k++)R(x+2+k,y+1+k*1.5,3,1.5,'rgba(255,255,255,.08)')}}
+    for(let x=BX;x<BX+BW;x+=13)R(x,BY,.5,BH,Wc[5]);for(let y=BY;y<GY;y+=8)R(BX,y,BW,.5,Wc[4]);
+  }
+}
+function favicon(){
+  try{
+    /* a chunky little building on a 16 grid: two big bright windows, a striped awning and a small door, coloured from the current style */
+    const F=FSTY[S.style]||FSTY.brick,Wc=shades(F.wall),T=shades(F.trim),dk=hex(F.wall).reduce((a,b)=>a+b)<300,r=(x,y,w,h,c)=>`<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${c}'/>`;
+    let v=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>`+r(1,3,14,13,F.wall);
+    if(F.pat==='tudor')v+=r(1,3,1,8,F.trim)+r(14,3,1,8,F.trim)+r(7,3,2,8,F.trim);
+    if(F.pat==='tile')v+=r(1,4,14,1,'#2f6fb0')+r(7,5,2,5,'#8fb8de');
+    if(F.pat==='rib')for(let x=1;x<15;x+=2)v+=r(x,3,1,8,Wc[4]);
+    if(F.pat==='panel')v+=r(7,3,2,8,Wc[1]);
+    if(F.roof==='mansard'){const c=shades(F.roofc);v+=r(3,0,10,1,c[1])+r(2,1,12,1,c[2])+r(0,2,16,1,c[4])}
+    else if(F.roof==='step')v+=r(5,0,6,1,T[0])+r(3,1,10,1,T[1])+r(0,2,16,1,T[2]);
+    else if(F.roof==='flat')v+=r(1,1,14,1,dk?T[1]:T[0])+r(0,2,16,1,dk?T[2]:T[3]);
+    else v+=r(2,0,12,1,T[0])+r(1,1,14,1,T[1])+r(0,2,16,1,T[3]);
+    v+=r(1,3,14,1,Wc[5]);
+    for(const x of[3,9])v+=r(x,5,4,4,'#ffd75e')+r(x,5,4,1,'#fff0a8')+r(x,5,1,2,'#fffbe0')+r(x,9,4,1,Wc[5]);
+    for(let x=0;x<16;x+=2)v+=r(x,10,2,2,(x/2)%2?'#e8505b':'#fff7ea');
+    v+=r(1,12,14,4,Wc[4])+r(6,12,4,4,F.frame)+r(7,13,2,1,'#ffd75e')+r(2,13,3,2,'#ffd75e')+r(11,13,3,2,'#ffd75e')+r(2,13,3,1,'#fff0a8')+r(11,13,3,1,'#fff0a8')+'</svg>';
+    document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(v);
+  }catch(e){}
+}
 function buildFacade(){
   g=fc.g;
+  const F=FSTY[S.style]||FSTY.brick,Wc=shades(F.wall),T=shades(F.trim),Pl=shades(F.plinth),Fm=shades(F.frame);
   g.save();g.beginPath();g.rect(BX,BY,BW,BH);g.clip();
-  R(BX,BY,BW,BH,'#8a5544');
-  for(let y=BY,row=0;y<GY;y+=2,row++){
-    for(let x=BX+(row%2?2:0)-4;x<BX+BW;x+=4){
-      const h=hash(x*13.3+row*71.7);
-      if(h>.84)R(x+.5,y,3.5,1.5,'#9c6652');else if(h<.13)R(x+.5,y,3.5,1.5,'#774739');else if(h>.5&&h<.57)R(x+.5,y,3.5,1.5,'#935a40');else if(h>.3&&h<.34)R(x+.5,y,3.5,1.5,'#7f5a4c');
-      R(x+.5,y,3.5,.5,'rgba(255,255,255,.06)');R(x,y,.5,1.5,'#6a4033');
-    }
-    R(BX,y+1.5,BW,.5,'#6a4033');
-  }
+  facadeWall(F,Wc);
   for(let i=0;i<40;i++)R(BX+fl(hash(i+900)*BW),BY+fl(hash(i+950)*BH),.5,3+fl(hash(i)*6),'rgba(0,0,0,.08)');
   R(BX,BY,2,BH,'rgba(255,220,190,.12)');R(BX+BW-3,BY,3,BH,'rgba(0,0,0,.25)');
   g.restore();
   R(BX+BW-7,BY,1.5,BH-6,'#4a5560');R(BX+BW-7,BY,.5,BH-6,'#6b7884');for(let y=BY+10;y<GY-10;y+=30)R(BX+BW-7.5,y,2.5,1,'#33363d');R(BX+BW-8,GY-8,3,2,'#4a5560');
   /* plinth */
-  R(BX-2,GY-WALL+2,BW+4,WALL-2,'#8f8a82');R(BX-2,GY-WALL+2,BW+4,.5,'#b5b0a6');R(BX-2,GY-WALL+4.5,BW+4,.5,'#77736b');for(let x=BX;x<BX+BW;x+=13){R(x,GY-WALL+2.5,.5,2,'#77736b');R(x+6,GY-WALL+5,.5,3,'#77736b')}
+  R(BX-2,GY-WALL+2,BW+4,WALL-2,Pl[2]);R(BX-2,GY-WALL+2,BW+4,.5,Pl[1]);R(BX-2,GY-WALL+4.5,BW+4,.5,Pl[4]);for(let x=BX;x<BX+BW;x+=13){R(x,GY-WALL+2.5,.5,2,Pl[4]);R(x+6,GY-WALL+5,.5,3,Pl[4])}
   /* cornice */
-  R(BX-5,ROOF-1,BW+10,1.5,'#d2c6b0');R(BX-5,ROOF-1,BW+10,.5,'#ebe2cf');R(BX-4,ROOF+.5,BW+8,3,'#b9ab95');R(BX-4,ROOF+2,BW+8,.5,'#a39680');R(BX-3,ROOF+3.5,BW+6,1.5,'#a39680');R(BX-2,ROOF+5,BW+4,2.5,'#b9ab95');R(BX-2,ROOF+7.5,BW+4,.5,'rgba(0,0,0,.35)');
-  for(let x=BX-1;x<BX+BW;x+=3){R(x,ROOF+5,1.5,2,'#d2c6b0');R(x+1.5,ROOF+5,.5,2,'#8d8170')}
+  if(F.roof==='mansard'){}
+  else if(F.roof==='flat'||F.roof==='step'){R(BX-1,ROOF+1,BW+2,7,T[3]);R(BX-1,ROOF+1,BW+2,.5,T[1]);R(BX-2,ROOF-1,BW+4,2,T[2]);R(BX-2,ROOF-1,BW+4,.5,T[0]);R(BX-1,ROOF+7.5,BW+2,.5,'rgba(0,0,0,.35)');
+    if(F.roof==='step')[[170,0],[110,1],[56,2]].forEach(([w,k])=>{const x=BX+BW/2-w/2,y=ROOF-5-k*4;R(x,y,w,4,T[2]);R(x,y,w,.5,T[0]);R(x,y+3.5,w,.5,T[4]);R(x+2,y+1.5,w-4,.5,'#c9a24b');for(let q=x+6;q<x+w-4;q+=8)R(q,y+2,.5,1.5,T[4])})}
+  else{
+  R(BX-5,ROOF-1,BW+10,1.5,T[1]);R(BX-5,ROOF-1,BW+10,.5,T[0]);R(BX-4,ROOF+.5,BW+8,3,T[3]);R(BX-4,ROOF+2,BW+8,.5,T[4]);R(BX-3,ROOF+3.5,BW+6,1.5,T[4]);R(BX-2,ROOF+5,BW+4,2.5,T[3]);R(BX-2,ROOF+7.5,BW+4,.5,'rgba(0,0,0,.35)');
+  for(let x=BX-1;x<BX+BW;x+=3){R(x,ROOF+5,1.5,2,T[1]);R(x+1.5,ROOF+5,.5,2,T[5])}
+  }
+  if(F.deco)for(let c=0;c<=COLS;c++){const x=BX+c*(RW+WALL)+WALL/2-2;R(x,BY+2,4,BH-WALL,T[2]);R(x,BY+2,.5,BH-WALL,T[0]);R(x+1.5,BY+2,.5,BH-WALL,T[4]);R(x+3.5,BY+2,.5,BH-WALL,T[5])}
   for(const r of rooms){
-    R(r.x-2.5,r.y-2,RW+5,RH+4,'#cbbda6');R(r.x-2.5,r.y-2,.5,RH+4,'#e6dcc6');R(r.x+RW+2,r.y-2,.5,RH+4,'#a39680');
-    for(let y=r.y+4;y<r.y+RH;y+=7){R(r.x-2.5,y,2,.5,'#a39680');R(r.x+RW+.5,y,2,.5,'#a39680')}
-    R(r.x-4,r.y-4,RW+8,2,'#ddd0b8');R(r.x-4,r.y-4,RW+8,.5,'#efe6d2');R(r.x-4,r.y-2.5,RW+8,.5,'#a39680');
-    for(let x=r.x+2;x<r.x+RW;x+=9)R(x,r.y-3.5,.5,1,'#b9ab95');
-    R(r.x+RW/2-3,r.y-4,6,2,'#efe6d2');R(r.x+RW/2-3,r.y-4,.5,2,'#b9ab95');R(r.x+RW/2+2.5,r.y-4,.5,2,'#b9ab95');
-    R(r.x-4.5,r.y+RH+2,RW+9,1.5,'#e3d7bf');R(r.x-4.5,r.y+RH+2,RW+9,.5,'#f4ecd9');R(r.x-4,r.y+RH+3.5,RW+8,.5,'#8d8170');
-    R(r.x-1,r.y-1,RW+2,RH+2,'#3a3028');R(r.x-.5,r.y-.5,RW+1,RH+1,'#5c4c3e');R(r.x,r.y,RW,RH,'#111');
+    if(F.sur==='thin'){R(r.x-2,r.y-2,RW+4,RH+4,T[2]);R(r.x-2,r.y-2,RW+4,.5,T[0]);R(r.x-2,r.y+RH+1.5,RW+4,.5,T[5]);R(r.x+RW+1.5,r.y-2,.5,RH+4,T[4])}
+    else if(F.sur==='wood'){R(r.x-3,r.y-2,RW+6,RH+4,T[2]);R(r.x-3,r.y-2,.5,RH+4,T[0]);R(r.x+RW+2.5,r.y-2,.5,RH+4,T[4]);R(r.x-4,r.y-4.5,RW+8,2.5,T[1]);R(r.x-4,r.y-4.5,RW+8,.5,T[0]);R(r.x-4,r.y-2,RW+8,.5,T[5]);R(r.x-4,r.y+RH+2,RW+8,2,T[1]);R(r.x-4,r.y+RH+2,RW+8,.5,T[0]);R(r.x-3.5,r.y+RH+4,RW+7,.5,T[5])}
+    else if(F.sur==='shutter'){const sc=shades(F.shut);R(r.x-1.5,r.y-1.5,RW+3,RH+3,T[2]);
+      for(const sx of [r.x-4.5,r.y*0+r.x+RW+1.5]){R(sx,r.y-1,3,RH+2,sc[2]);R(sx,r.y-1,.5,RH+2,sc[1]);R(sx+2.5,r.y-1,.5,RH+2,sc[5]);for(let y=r.y+1;y<r.y+RH;y+=2)R(sx+.5,y,2,.5,sc[4])}
+      R(r.x+6,r.y+RH+2,RW-12,3,'#8a5a3c');R(r.x+6,r.y+RH+2,RW-12,.5,'#b98a5a');for(let x=r.x+7;x<r.x+RW-7;x+=2.5){const h=hash(x+r.y);R(x,r.y+RH+.5+fl(h),1.5,1.5,'#4f8a5b');if(h>.4)R(x+.5,r.y+RH+fl(h*1.5),1,1,['#d84c4c','#f0a6b8','#e9c341'][(h*9|0)%3])}}
+    else{
+    R(r.x-2.5,r.y-2,RW+5,RH+4,T[2]);R(r.x-2.5,r.y-2,.5,RH+4,T[0]);R(r.x+RW+2,r.y-2,.5,RH+4,T[4]);
+    for(let y=r.y+4;y<r.y+RH;y+=7){R(r.x-2.5,y,2,.5,T[4]);R(r.x+RW+.5,y,2,.5,T[4])}
+    R(r.x-4,r.y-4,RW+8,2,T[1]);R(r.x-4,r.y-4,RW+8,.5,T[0]);R(r.x-4,r.y-2.5,RW+8,.5,T[4]);
+    for(let x=r.x+2;x<r.x+RW;x+=9)R(x,r.y-3.5,.5,1,T[3]);
+    R(r.x+RW/2-3,r.y-4,6,2,F.deco?'#c9a24b':T[0]);R(r.x+RW/2-3,r.y-4,.5,2,T[3]);R(r.x+RW/2+2.5,r.y-4,.5,2,T[3]);
+    R(r.x-4.5,r.y+RH+2,RW+9,1.5,T[1]);R(r.x-4.5,r.y+RH+2,RW+9,.5,T[0]);R(r.x-4,r.y+RH+3.5,RW+8,.5,T[5]);
+    }
+    R(r.x-1,r.y-1,RW+2,RH+2,Fm[2]);R(r.x-.5,r.y-.5,RW+1,RH+1,Fm[1]);R(r.x,r.y,RW,RH,'#111');
   }
   /* roof: water tank, stair bulkhead, AC units, vents, antenna */
   const TY=ROOF-1;
@@ -1333,14 +1557,16 @@ function buildFacade(){
   for(const hy of [27,21,14])R(TANKX+.5,TY-hy,21,1,'#4a3626'),R(TANKX+.5,TY-hy,21,.5,'#8a8d94');
   for(let i=0;i<10;i++)R(TANKX+1+i,TY-30.5-i*.5,20-i*2,.5,i%2?'#5b4636':'#4f3c2d');R(TANKX+10.5,TY-37,1,2,'#3a3a40');
   for(let y=TY-28;y<TY;y+=2)R(TANKX+22.5,y,2,.5,'#55585f');R(TANKX+22,TY-29,.5,29,'#55585f');R(TANKX+24.5,TY-29,.5,29,'#55585f');
-  R(BULKX,TY-18,30,18,'#7d4c3d');for(let y=TY-18;y<TY;y+=2){R(BULKX,y+1.5,30,.5,'#633a2e');for(let x=BULKX+((y/2)%2?2:0);x<BULKX+30;x+=4)R(x,y,.5,1.5,'#633a2e')}
-  R(BULKX-1,TY-20,32,2,'#5f382d');R(BULKX-1,TY-20,32,.5,'#8a5544');R(BULKX+27,TY-18,3,18,'rgba(0,0,0,.2)');
+  R(BULKX,TY-18,30,18,Wc[3]);for(let y=TY-18;y<TY;y+=2){R(BULKX,y+1.5,30,.5,Wc[5]);for(let x=BULKX+((y/2)%2?2:0);x<BULKX+30;x+=4)R(x,y,.5,1.5,Wc[5])}
+  R(BULKX-1,TY-20,32,2,Wc[5]);R(BULKX-1,TY-20,32,.5,Wc[2]);R(BULKX+27,TY-18,3,18,'rgba(0,0,0,.2)');
   R(BULKX+17.5,TY-14,9,14,'#2b3644');R(BULKX+18,TY-13.5,8,13.5,'#3d4a5c');R(BULKX+19,TY-12.5,6,5,'#4a5a70');R(BULKX+19,TY-6,6,5,'#4a5a70');R(BULKX+24.5,TY-7,1,1,'#c9ccd2');
   R(BULKX+20,TY-17,4,2,'#f4e3a0');R(BULKX+20,TY-17,4,.5,'#fff');
   for(const x of [ACX,ACX+20]){R(x,TY-9,16,9,'#aab2b8');R(x,TY-9,16,.5,'#dfe5ea');R(x,TY-9,.5,9,'#c9d0d5');R(x+15,TY-9,1,9,'#8a9299');for(let i=0;i<7;i++)R(x+1.5,TY-7.5+i,7,.5,'#6b737a');disc(x+12,TY-4.5,2.5,'#33363d');disc(x+12,TY-4.5,1.5,'#55585f');R(x+11.5,TY-5,1,1,'#22232b');R(x+1,TY-.5,2,.5,'#33363d');R(x+13,TY-.5,2,.5,'#33363d')}
   for(const vx of [BX+120,BX+250,BX+370]){R(vx,TY-5,2,5,'#77777f');R(vx,TY-5,.5,5,'#aab2b8');R(vx-1,TY-6.5,4,1.5,'#55585f')}
   R(ANTX,TY-34,1,34,'#55585f');R(ANTX,TY-34,.5,34,'#8a8d94');for(const[a,w]of[[30,8],[26,6],[22,4]])R(ANTX-w/2+.5,TY-a,w,.5,'#55585f');
   for(let i=0;i<9;i++)R(ANTX+1+i*.5,TY-1-i,.5,1,'#3a3a40');disc(ANTX+14,TY-6,3,'#c9ccd2');disc(ANTX+14.5,TY-6.5,2,'#8a9299');R(ANTX+13.5,TY-3,1,3,'#55585f');
+  if(F.roof==='mansard'){const c=shades(F.roofc);for(let i=0;i<7;i++){const y=ROOF-11+i*2,ins=(6-i)*1.5,x0=BX-4+ins,w=BW+8-ins*2;R(x0,y,w,2,i%2?c[2]:c[3]);R(x0,y+1.5,w,.5,c[5]);for(let x=x0+(i%2?2:0);x<x0+w;x+=4){R(x,y,.5,1.5,c[5]);if(hash(x+i*9)>.8)R(x+.5,y,3.5,1.5,c[1])}}
+    R(BX+5,ROOF-12,BW-10,1,c[4]);R(BX-5,ROOF+3,BW+10,1.5,T[1]);R(BX-5,ROOF+3,BW+10,.5,T[0]);R(BX-4,ROOF+4.5,BW+8,3,T[3]);R(BX-4,ROOF+7.5,BW+8,.5,'rgba(0,0,0,.35)')}
   g=main;
 }
 
@@ -1516,8 +1742,14 @@ function stepFrame(dt){
   for(const c of cars)drawCarLights(c);
   /* selection */
   const outline=(r,c)=>{R(r.x-2,r.y-2,RW+4,1,c);R(r.x-2,r.y+RH+1,RW+4,1,c);R(r.x-2,r.y-2,1,RH+4,c);R(r.x+RW+1,r.y-2,1,RH+4,c)};
-  if(S.hover&&S.hover!==S.sel)outline(S.hover,'rgba(255,255,255,.7)');
-  if(S.sel)outline(S.sel,'#fff');
+  if(S.sel){
+    /* dim everything but the selected unit, then frame it with a heavy bracketed outline */
+    const r=S.sel,d='rgba(3,4,10,.55)',x0=r.x-4,y0=r.y-4,w=RW+8,h=RH+8,yb=Math.max(y0+h,Y0);
+    R(0,Y0,W,Math.max(0,y0-Y0),d);R(0,yb,W,Math.max(0,Y0+VH-yb),d);R(0,y0,x0,h,d);R(x0+w,y0,W-x0-w,h,d);
+    R(x0,y0,w,1,'#000');R(x0,y0+h-1,w,1,'#000');R(x0,y0,1,h,'#000');R(x0+w-1,y0,1,h,'#000');
+    R(x0+1,y0+1,w-2,1.5,'#fff');R(x0+1,y0+h-2.5,w-2,1.5,'#fff');R(x0+1,y0+1,1.5,h-2,'#fff');R(x0+w-2.5,y0+1,1.5,h-2,'#fff');
+    for(const[cx,sx]of[[x0-1,1],[x0+w+1,-1]])for(const[cy,sy]of[[y0-1,1],[y0+h+1,-1]]){R(sx>0?cx:cx-9,sy>0?cy:cy-2.5,9,2.5,'#fff');R(sx>0?cx:cx-2.5,sy>0?cy:cy-9,2.5,9,'#fff')}
+  }
   /* weather in front */
   const rn=env.rain*drops.length|0;
   if(rn>2){const rc=`rgba(190,210,255,${.4+.2*env.rawDay})`;for(let i=0;i<rn;i++){const d=drops[i];d.y+=d.v*dt;d.x-=d.v*.22*dt;if(d.y>VH){d.y=-6;d.x=Math.random()*(W+80)}const x=fl(d.x),y=Y0+fl(d.y);R(x,y,.5,d.l,rc);R(x-.5,y+d.l,.5,d.l,rc)}
@@ -1540,30 +1772,35 @@ function seg(el,opts,get,set){
   opts.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b._v=v;b.onclick=()=>{set(v);repaint();save()};el.appendChild(b)});
   paints.push(()=>{for(const b of el.children)b.setAttribute('aria-pressed',String(get()===b._v))});
 }
-const repaint=()=>{paints.forEach(p=>p());$('unitName').textContent=S.sel?S.sel.key+' / '+vname(S.sel)+' '+(S.sel.v+1)+'/'+NV:'None';$('unitCtl').hidden=!S.sel;status()};
+const repaint=()=>{paints.forEach(p=>p());const u=S.sel,was=$('vUnit').hidden;$('vUnit').hidden=!u;$('vMain').hidden=!!u;if(u){$('unitName').textContent=rname(u);$('uKind').textContent=u.v?u.biz.name+' / '+vname(u):u.biz.name;$('unitKey').textContent=u.key+' / Floor '+u.f;$('uVer').textContent=u.biz.name+' '+(u.v+1)+'/'+NV}if(was===!!u){const d=document.querySelector('.desk');if(d)d.scrollTop=0}status()};
 const resyncAll=()=>rooms.forEach(resync);
 seg($('speed'),[[0,'Pause'],[1,'Slow'],[10,'Normal'],[60,'Fast']],()=>S.speed,v=>S.speed=v);
 seg($('day'),[[false,'Weekday'],[true,'Weekend']],()=>S.weekend,v=>{S.weekend=v;resyncAll()});
 seg($('weather'),Object.keys(WX).map(k=>[k,WX[k].label]),()=>S.weather,v=>S.weather=v);
+seg($('bstyle'),Object.keys(FSTY).map(k=>[k,FSTY[k].name]),()=>S.style,v=>{S.style=v;layout();favicon()});
 const floorsEl=$('floors');floorsEl.addEventListener('input',()=>{ROWS=clamp(+floorsEl.value|0,1,24);layout();repaint();save()});
+const colsEl=$('cols');colsEl.addEventListener('input',()=>{COLS=clamp(+colsEl.value|0,4,12);layout();repaint();save()});
+paints.push(()=>{colsEl.value=COLS;$('colsN').textContent=String(COLS).padStart(2,'0')});
 paints.push(()=>{floorsEl.value=ROWS;$('floorsN').textContent=String(ROWS).padStart(2,'0');$('floorsU').textContent=ROWS*COLS+' units'});
 seg($('biz'),TYPES.map(k=>[k,BIZ[k].name]),()=>S.sel&&S.sel.type,v=>{const r=S.sel;if(!r)return;if(r.type===v)setVar(r,(r.v+1)%NV);else{setType(r,v);setVar(r,0)}});
 seg($('lights'),[['auto','Light auto'],['on','Light on'],['off','Light off']],()=>S.sel&&S.sel.mode,v=>{if(S.sel)S.sel.mode=v});
+$('back').onclick=()=>{S.sel=null;repaint()};
 $('shuffle').onclick=()=>{rooms.forEach(r=>{setType(r,pick(TYPES.filter(t=>t!=='vacant'||Math.random()<.3)));setVar(r,Math.random()*NV|0)});repaint();save()};
 $('reset').onclick=()=>{rooms.forEach(r=>{r.mode='auto';setType(r,homeType(r.f,r.c));setVar(r,0)});repaint();save()};
 
 function status(){
-  const r=S.sel,h=hour(),parts=[];
+  const r=S.sel,h=hour();
   if(r){
-    const b=r.biz;
-    if(b.open)parts.push(inSpan(h,b.open[0],b.open[1])?'Open':'Closed');
-    const n=r.agents.length;
-    if(!n)parts.push(r.type==='vacant'?'Nobody has moved in':r.type==='apartment'?'Nobody home':'Empty');
-    else{const c={};for(const a of r.agents){const v=VERB[a.state==='at'?a.spot.pose:'walk']||'inside';c[v]=(c[v]||0)+1}
-      parts.push(n+(n===1?' person: ':' people: ')+Object.keys(c).map(k=>c[k]+' '+k).join(', '))}
-    parts.push('Lights '+(r.lit?'on':'off'));
-  }else parts.push('Click a window to inspect it and change its tenant');
-  $('unitStatus').textContent=parts.join(' / ');
+    const b=r.biz,hm=v=>{v=((v%24)+24)%24;return String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round(v%1*60)).padStart(2,'0')};
+    $('uOpen').textContent=b.open?(inSpan(h,b.open[0],b.open[1])?'Open':'Closed'):r.type==='vacant'?'Unlet':'Private';
+    $('uHours').textContent=b.open?hm(b.open[0])+' - '+hm(b.open[1]):'-';
+    const n=r.agents.length,c={};
+    for(const a of r.agents){const v=VERB[a.state==='at'?a.spot.pose:'walk']||'inside';c[v]=(c[v]||0)+1}
+    $('uPop').textContent=String(n).padStart(2,'0');
+    $('unitStatus').textContent=n?Object.keys(c).map(k=>c[k]+' '+k).join(', '):r.type==='vacant'?'Nobody has moved in':r.type==='apartment'?'Nobody home':'Empty';
+    $('uLit').textContent=(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':'');
+    $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
+  }
   $('tPop').textContent=String(rooms.reduce((a,q)=>a+q.agents.length,0)).padStart(2,'0');$('tLit').textContent=String(rooms.filter(q=>q.lit).length).padStart(2,'0')+'/'+String(rooms.length).padStart(2,'0');
 }
 const PHASE=[[5,'night'],[7,'dawn'],[11.5,'morning'],[13.5,'midday'],[17.5,'afternoon'],[19.8,'dusk'],[23,'evening'],[24.1,'night']];
@@ -1581,8 +1818,16 @@ function roomAt(e){
   for(const r of rooms)if(x>=r.x-4&&x<r.x+RW+4&&y>=r.y-4&&y<r.y+RH+4)return r;
   return null;
 }
-cv.addEventListener('pointermove',e=>S.hover=roomAt(e));
-cv.addEventListener('pointerleave',()=>S.hover=null);
+const tip=$('tip'),tipAt=e=>{
+  const r=e&&e.pointerType!=='touch'?S.hover:null;tip.hidden=!r;if(!r)return;
+  $('tipName').textContent=rname(r);$('tipKind').textContent=r.key+' / '+(r.v?r.biz.name+' / '+vname(r):r.biz.name);
+  /* keep it beside the pointer and inside the stage */
+  const b=$('stage').getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX-b.left+14,y=e.clientY-b.top+16;
+  if(x+w>b.width-6)x=e.clientX-b.left-w-10;if(y+h>b.height-6)y=e.clientY-b.top-h-10;
+  tip.style.transform='translate('+Math.max(6,Math.round(x))+'px,'+Math.max(6,Math.round(y))+'px)';
+};
+cv.addEventListener('pointermove',e=>{S.hover=roomAt(e);tipAt(e)});
+cv.addEventListener('pointerleave',()=>{S.hover=null;tipAt(null)});
 cv.addEventListener('click',e=>{if(dragged){dragged=false;return}const r=roomAt(e);S.sel=r===S.sel?null:r;repaint()});
 cv.addEventListener('keydown',e=>{
   const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-COLS,ArrowDown:COLS}[e.key];
@@ -1594,12 +1839,12 @@ cv.addEventListener('keydown',e=>{
 function layout(){
   const st=$('stage'),dpr=window.devicePixelRatio||1,cw=Math.max(2,Math.round((st.clientWidth||576)*dpr)),ch=Math.max(2,Math.round((st.clientHeight||346)*dpr));
   if(cv.width!==cw)cv.width=cw;if(cv.height!==ch)cv.height=ch;
-  BH=ROWS*RH+(ROWS+1)*WALL;
+  BH=ROWS*RH+(ROWS+1)*WALL;BW=COLS*RW+(COLS+1)*WALL;
   /* fixed scale (three floors fill the stage); taller buildings extend the world upward and the view scrolls */
   const s=Math.min(cw/(BW+24),ch/(3*RH+4*WALL+STREET+54));
   W=Math.ceil(cw/s);VH=Math.ceil(ch/s);H=Math.max(VH,BH+STREET+64);SC=s>1?2:1;
   V.s=s;V.dx=Math.round((cw-W*s)/2);V.dy=Math.round(ch-VH*s);
-  GY=H-STREET;BX=Math.round((W-BW)/2);BY=GY-BH;ROOF=BY-6;TANKX=BX+52;BULKX=BX+170;ACX=BX+300;ANTX=BX+408;
+  GY=H-STREET;BX=Math.round((W-BW)/2);BY=GY-BH;ROOF=BY-6;TANKX=BX+Math.round(BW*.114);BULKX=BX+Math.round(BW*.373);ACX=BX+Math.round(BW*.658);ANTX=BX+Math.round(BW*.895);
   camT=clamp(camT,0,H-VH);camB=camT;Y0=Math.round((H-VH-camB)*SC)/SC;
   cv.style.touchAction=H>VH?'none':'manipulation';
   BUF.width=W*SC;BUF.height=H*SC;main.setTransform(SC,0,0,SC,0,0);
@@ -1614,13 +1859,14 @@ cv.addEventListener('pointermove',e=>{if(!drag||maxCam()<=0)return;const dy=e.cl
 addEventListener('pointerup',()=>{drag=null});
 const reveal=r=>{camT=clamp(H-VH-(r.y-(VH-RH)/2),0,maxCam())};
 addEventListener('resize',layout);
-const desk=document.querySelector('.desk'),fade=()=>desk.classList.toggle('end',desk.scrollTop+desk.clientHeight>=desk.scrollHeight-4);
+const desk=document.querySelector('.desk'),fade=()=>{desk.classList.toggle('end',desk.scrollTop+desk.clientHeight>=desk.scrollHeight-4);desk.classList.toggle('top',desk.scrollTop>4)};
+if(typeof MutationObserver!=='undefined')new MutationObserver(fade).observe(desk,{attributes:true,subtree:true,attributeFilter:['hidden']});
 desk.addEventListener('scroll',fade);addEventListener('resize',fade);fade();
 
 const KEY='twelve-windows-v2';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),weather:S.weather,weekend:S.weekend,speed:S.speed}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,weekend:S.weekend,speed:S.speed}))}catch(e){}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved){if(WX[saved.weather])S.weather=saved.weather;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0}
+if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 let last=performance.now(),uiT=0;
@@ -1631,7 +1877,7 @@ function loop(now){
   uiT-=dt;if(uiT<=0){uiT=.25;clock();status();if(!dragging)slider.value=S.t|0}
   requestAnimationFrame(loop);
 }
-layout();S.sel=ALL['2B']||null;repaint();clock();stepFrame(0);
+layout();S.sel=null;repaint();favicon();clock();stepFrame(0);
 requestAnimationFrame(loop);
 window.__sim={S,rooms,frame:stepFrame,env,resyncAll};
 })();

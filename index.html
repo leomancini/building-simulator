@@ -147,6 +147,7 @@ let g=main;
 
 /* ---------- helpers ---------- */
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const Z={t:0,fx:0,fy:0,k:1,tx:0,ty:0};
 const lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const bump=(h,c,w)=>Math.exp(-(((h-c)/w)**2));
@@ -1762,8 +1763,17 @@ function stepFrame(dt){
   main.restore();
   const rail=$('rail');rail.hidden=maxCam()<=0;$('thumb').style.height=(VH/H*100)+'%';$('thumb').style.top=(Y0/H*100)+'%';
   /* present the visible band of the world */
-  view.imageSmoothingEnabled=V.s<SC*.99;view.fillStyle=skyTop;view.fillRect(0,0,cv.width,cv.height);
+  /* zoom: ease towards the selected unit, keeping the picture covering the stage */
+  {const r=S.sel,a=1-Math.exp(-dt*7);
+    if(r){const fx=r.x+RW/2,fy=r.y+RH/2;if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
+    Z.t+=((r?1:0)-Z.t)*a;if(!r&&Z.t<.002)Z.t=0;
+    const kT=clamp(Math.min(.5*cv.width/(RW*V.s),.55*cv.height/(RH*V.s)),1,4),bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
+    Z.k=1+(kT-1)*Z.t;
+    Z.tx=clamp(bx+(cv.width/2-bx)*Z.t-bx*Z.k,cv.width*(1-Z.k),0);Z.ty=clamp(by+(cv.height/2-by)*Z.t-by*Z.k,cv.height*(1-Z.k),0)}
+  view.setTransform(1,0,0,1,0,0);view.imageSmoothingEnabled=V.s*Z.k<SC*.99;view.fillStyle=skyTop;view.fillRect(0,0,cv.width,cv.height);
+  view.setTransform(Z.k,0,0,Z.k,Z.tx,Z.ty);
   view.drawImage(BUF,0,Y0*SC,W*SC,VH*SC,V.dx,V.dy,Math.round(W*V.s),Math.round(VH*V.s));
+  view.setTransform(1,0,0,1,0,0);
 }
 
 /* ---------- UI ---------- */
@@ -1814,7 +1824,7 @@ slider.addEventListener('pointerdown',()=>dragging=true);
 addEventListener('pointerup',()=>dragging=false);
 
 function roomAt(e){
-  const b=cv.getBoundingClientRect(),x=((e.clientX-b.left)*cv.width/b.width-V.dx)/V.s,y=((e.clientY-b.top)*cv.height/b.height-V.dy)/V.s+Y0;
+  const b=cv.getBoundingClientRect(),x=(((e.clientX-b.left)*cv.width/b.width-Z.tx)/Z.k-V.dx)/V.s,y=(((e.clientY-b.top)*cv.height/b.height-Z.ty)/Z.k-V.dy)/V.s+Y0;
   for(const r of rooms)if(x>=r.x-4&&x<r.x+RW+4&&y>=r.y-4&&y<r.y+RH+4)return r;
   return null;
 }

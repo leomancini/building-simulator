@@ -26,7 +26,7 @@ body{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:
 .stage{position:relative;min-width:0;min-height:0;border-radius:8px;overflow:hidden;background:#000}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:manipulation;outline:0}
 .rail{position:absolute;top:10px;bottom:10px;right:6px;width:2px;background:rgba(255,255,255,.18);pointer-events:none}
-.tip{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:7px 10px 6px;background:#000;border:1px solid var(--paper);pointer-events:none;white-space:nowrap}
+.tip{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;gap:2px;padding:7px 10px 6px;background:#000;pointer-events:none;white-space:nowrap}
 .tip[hidden]{display:none}
 .tip span{color:var(--dim)}
 .rail i{position:absolute;left:-1px;width:4px;background:#fff}
@@ -96,6 +96,10 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
     <section class="group">
       <p class="label">Building<i></i></p>
       <div class="grid3" id="bstyle" role="group" aria-label="Building style"></div>
+    </section>
+    <section class="group">
+      <p class="label">Zoom to selected unit<i></i></p>
+      <div class="seg" id="zoom" role="group" aria-label="Zoom to selected unit"></div>
     </section>
     <section class="group">
       <div class="seg"><button type="button" id="shuffle">Shuffle tenants</button><button type="button" id="reset">Reset tenants</button></div>
@@ -242,7 +246,7 @@ function text(s,x,y,c,k=1){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];if(SUBS[2])
 function disc(cx,cy,r,c){g.fillStyle=CUR?rm(c):c;for(let dy=-r;dy<=r;dy+=.5){const w=fl(Math.sqrt(r*r-dy*dy));g.fillRect(cx-w,cy+dy,2*w+.5,.5)}}
 
 /* ---------- state ---------- */
-const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',sel:null,hover:null};
+const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',zoom:false,sel:null,hover:null};
 const env={day:1,rawDay:1,over:0,cloud:.2,rain:0,snow:0,fog:0,cover:0,wet:0,flash:0,flow:1,nightA:0};
 const WX={
   clear:{label:'Clear',cloud:.2,over:0,rain:0,snow:0,fog:0,flow:1},
@@ -1766,7 +1770,7 @@ function stepFrame(dt){
   /* zoom: ease towards the selected unit, keeping the picture covering the stage */
   {const r=S.sel,a=1-Math.exp(-dt*7);
     if(r){const fx=r.x+RW/2,fy=r.y+RH/2;if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
-    Z.t+=((r?1:0)-Z.t)*a;if(!r&&Z.t<.002)Z.t=0;
+    Z.t+=((r&&S.zoom?1:0)-Z.t)*a;if(!(r&&S.zoom)&&Z.t<.002)Z.t=0;
     const kT=clamp(Math.min(.5*cv.width/(RW*V.s),.55*cv.height/(RH*V.s)),1,4),bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
     Z.k=1+(kT-1)*Z.t;
     Z.tx=clamp(bx+(cv.width/2-bx)*Z.t-bx*Z.k,cv.width*(1-Z.k),0);Z.ty=clamp(by+(cv.height/2-by)*Z.t-by*Z.k,cv.height*(1-Z.k),0)}
@@ -1787,6 +1791,7 @@ const resyncAll=()=>rooms.forEach(resync);
 seg($('speed'),[[0,'Pause'],[1,'Slow'],[10,'Normal'],[60,'Fast']],()=>S.speed,v=>S.speed=v);
 seg($('day'),[[false,'Weekday'],[true,'Weekend']],()=>S.weekend,v=>{S.weekend=v;resyncAll()});
 seg($('weather'),Object.keys(WX).map(k=>[k,WX[k].label]),()=>S.weather,v=>S.weather=v);
+seg($('zoom'),[[false,'Off'],[true,'On']],()=>S.zoom,v=>S.zoom=v);
 seg($('bstyle'),Object.keys(FSTY).map(k=>[k,FSTY[k].name]),()=>S.style,v=>{S.style=v;layout();favicon()});
 const floorsEl=$('floors');floorsEl.addEventListener('input',()=>{ROWS=clamp(+floorsEl.value|0,1,24);layout();repaint();save()});
 const colsEl=$('cols');colsEl.addEventListener('input',()=>{COLS=clamp(+colsEl.value|0,4,12);layout();repaint();save()});
@@ -1874,9 +1879,9 @@ if(typeof MutationObserver!=='undefined')new MutationObserver(fade).observe(desk
 desk.addEventListener('scroll',fade);addEventListener('resize',fade);fade();
 
 const KEY='twelve-windows-v2';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,weekend:S.weekend,speed:S.speed}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,zoom:S.zoom,weekend:S.weekend,speed:S.speed}))}catch(e){}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
+if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 let last=performance.now(),uiT=0;

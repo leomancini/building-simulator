@@ -58,7 +58,7 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 .tabs{display:inline-grid;margin:-4px 0}
 .tabs button{padding:3px 10px}
 .unit-status{margin:0;color:var(--dim);font-size:var(--fs)}
-.back{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding-left:16px!important}
+.back{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding-left:13px!important}
 .back .arrow{fill:currentColor;flex:none}
 .view{display:flex;flex-direction:column;gap:20px;padding-bottom:48px}
 .view>.group+.group{border-top:1px solid var(--line-2);padding-top:15px}
@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 .rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:var(--fs);border-top:1px solid var(--line-2);padding-top:15px;margin-top:2px;margin-bottom:-4px}
 .rows dt{color:var(--dim);letter-spacing:0}
 .rows{align-items:start}
-#unitStatus{height:calc(var(--lh)*2);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.rows dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rows dd{margin:0;text-align:right;letter-spacing:0}
 [hidden]{display:none!important}
 @media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{aspect-ratio:16/9}.desk{overflow:visible;padding:0}.desk::after,.desk::before{display:none}}
@@ -123,9 +123,9 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
         <dt>Status</dt><dd id="uOpen"></dd>
         <dt>Hours</dt><dd id="uHours"></dd>
         <dt>People</dt><dd id="uPop"></dd>
+        <dt>Activity</dt><dd id="unitStatus"></dd>
         <dt>Lights</dt><dd id="uLit"></dd>
         <dt>Time</dt><dd id="uTime"></dd>
-        <dt>Activity</dt><dd id="unitStatus"></dd>
       </dl>
     </section>
     <section class="group">
@@ -1831,7 +1831,8 @@ function status(){
     const n=r.agents.length,c={};
     for(const a of r.agents){const v=VERB[a.state==='at'?a.spot.pose:'walk']||'inside';c[v]=(c[v]||0)+1}
     $('uPop').textContent=String(n).padStart(2,'0');
-    $('unitStatus').textContent=n?Object.keys(c).map(k=>c[k]+' '+k).join(', '):r.type==='vacant'?'Nobody has moved in':r.type==='apartment'?'Nobody home':'Empty';
+    {const top=Object.keys(c).sort((a,b)=>c[b]-c[a]),rest=n-(c[top[0]]||0);
+      $('unitStatus').textContent=n?c[top[0]]+' '+top[0]+(rest?', +'+rest+' more':''):r.type==='vacant'?'Nobody has moved in':r.type==='apartment'?'Nobody home':'Empty'}
     $('uLit').textContent=(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':'');
     $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
   }

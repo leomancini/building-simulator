@@ -55,15 +55,19 @@ button{font:inherit;letter-spacing:0;text-transform:uppercase;color:var(--paper)
 button:hover{background:var(--line-2)}
 button:focus-visible,input:focus-visible{outline:1px solid var(--paper);outline-offset:2px}
 button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
+.tabs{display:inline-grid;margin:-4px 0}
+.tabs button{padding:3px 10px}
 .unit-status{margin:0;color:var(--dim);font-size:var(--fs)}
-.back{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding-left:10px!important}
+.back{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding-left:16px!important}
 .back .arrow{fill:currentColor;flex:none}
 .view{display:flex;flex-direction:column;gap:20px;padding-bottom:48px}
 .view>.group+.group{border-top:1px solid var(--line-2);padding-top:15px}
 .view>.group>.unit-status:last-child{margin-bottom:-5px}
-.clock>b.unit-title{margin-top:-2px;font-size:30px;font-weight:400;line-height:32px;letter-spacing:0}
+.clock>b.unit-title{height:64px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:-2px;font-size:30px;font-weight:400;line-height:32px;letter-spacing:0}
 .rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;font-size:var(--fs);border-top:1px solid var(--line-2);padding-top:15px;margin-top:2px;margin-bottom:-4px}
 .rows dt{color:var(--dim);letter-spacing:0}
+.rows{align-items:start}
+#unitStatus{height:calc(var(--lh)*2);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .rows dd{margin:0;text-align:right;letter-spacing:0}
 [hidden]{display:none!important}
 @media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{aspect-ratio:16/9}.desk{overflow:visible;padding:0}.desk::after,.desk::before{display:none}}
@@ -82,8 +86,9 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
       <div class="seg" id="day" role="group" aria-label="Day of week"></div>
     </section>
     <section class="group">
-      <p class="label">Weather<i></i></p>
+      <div class="label">Weather<i></i><span class="seg tabs" id="wxauto" role="group" aria-label="Weather source"></span></div>
       <div class="grid3" id="weather" role="group" aria-label="Weather"></div>
+      <p class="unit-status" id="wxSrc" hidden></p>
     </section>
     <section class="group">
       <p class="label">Floors<i></i><b><span id="floorsN">03</span> / <span id="floorsU">12 units</span></b></p>
@@ -111,16 +116,16 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
       <div class="seg"><button type="button" id="back" class="back" aria-label="Back to building controls"><svg class="arrow" viewBox="0 0 9 7" width="9" height="7" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="1" y="3" width="8" height="1"/></svg><span>Back to building</span></button></div>
     </section>
     <section class="group">
-      <p class="label">Unit<i></i><b id="unitKey">2B</b></p>
+      <p class="label" id="unitKey">Unit 2B</p>
       <div class="clock"><b id="unitName" class="unit-title">Office</b></div>
       <dl class="rows">
         <dt>Type</dt><dd id="uKind"></dd>
         <dt>Status</dt><dd id="uOpen"></dd>
         <dt>Hours</dt><dd id="uHours"></dd>
         <dt>People</dt><dd id="uPop"></dd>
-        <dt>Activity</dt><dd id="unitStatus"></dd>
         <dt>Lights</dt><dd id="uLit"></dd>
         <dt>Time</dt><dd id="uTime"></dd>
+        <dt>Activity</dt><dd id="unitStatus"></dd>
       </dl>
     </section>
     <section class="group">
@@ -246,7 +251,7 @@ function text(s,x,y,c,k=1){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];if(SUBS[2])
 function disc(cx,cy,r,c){g.fillStyle=CUR?rm(c):c;for(let dy=-r;dy<=r;dy+=.5){const w=fl(Math.sqrt(r*r-dy*dy));g.fillRect(cx-w,cy+dy,2*w+.5,.5)}}
 
 /* ---------- state ---------- */
-const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',zoom:false,sel:null,hover:null};
+const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',zoom:false,auto:false,sel:null,hover:null};
 const env={day:1,rawDay:1,over:0,cloud:.2,rain:0,snow:0,fog:0,cover:0,wet:0,flash:0,flow:1,nightA:0};
 const WX={
   clear:{label:'Clear',cloud:.2,over:0,rain:0,snow:0,fog:0,flow:1},
@@ -1786,11 +1791,25 @@ function seg(el,opts,get,set){
   opts.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b._v=v;b.onclick=()=>{set(v);repaint();save()};el.appendChild(b)});
   paints.push(()=>{for(const b of el.children)b.setAttribute('aria-pressed',String(get()===b._v))});
 }
-const repaint=()=>{paints.forEach(p=>p());const u=S.sel,was=$('vUnit').hidden;$('vUnit').hidden=!u;$('vMain').hidden=!!u;if(u){$('unitName').textContent=rname(u);$('uKind').textContent=u.v?u.biz.name+' / '+vname(u):u.biz.name;$('unitKey').textContent=u.key+' / Floor '+u.f;$('uVer').textContent=u.biz.name+' '+(u.v+1)+'/'+NV}if(was===!!u){const d=document.querySelector('.desk');if(d)d.scrollTop=0}status()};
+const repaint=()=>{paints.forEach(p=>p());const u=S.sel,was=$('vUnit').hidden;$('vUnit').hidden=!u;$('vMain').hidden=!!u;if(u){$('unitName').textContent=rname(u);$('uKind').textContent=u.v?u.biz.name+' / '+vname(u):u.biz.name;$('unitKey').textContent='Unit '+u.key;$('uVer').textContent=u.biz.name+' '+(u.v+1)+'/'+NV}if(was===!!u){const d=document.querySelector('.desk');if(d)d.scrollTop=0}status()};
 const resyncAll=()=>rooms.forEach(resync);
 seg($('speed'),[[0,'Pause'],[1,'Slow'],[10,'Normal'],[60,'Fast']],()=>S.speed,v=>S.speed=v);
 seg($('day'),[[false,'Weekday'],[true,'Weekend']],()=>S.weekend,v=>{S.weekend=v;resyncAll()});
-seg($('weather'),Object.keys(WX).map(k=>[k,WX[k].label]),()=>S.weather,v=>S.weather=v);
+seg($('weather'),Object.keys(WX).map(k=>[k,WX[k].label]),()=>S.weather,v=>{S.weather=v;S.auto=false});
+/* live weather: follow current conditions in New York (Long Island City), refreshed every ten minutes */
+const WXURL='https://labs.noshado.ws/weather-theme-key/?location=11101';
+let wxNote='';
+const wxKey=c=>{c=String(c||'').toLowerCase();return /thunder|storm|hurricane|tornado/.test(c)?'storm':/snow|sleet|ice|blizzard|flurr|hail/.test(c)?'snow':/rain|drizzle|shower/.test(c)?'rain':/fog|mist|haze|smoke/.test(c)?'fog':/cloud|overcast/.test(c)?'cloudy':/clear|sun|fair/.test(c)?'clear':null};
+async function wxPull(){
+  if(!S.auto||typeof fetch!=='function')return;
+  try{const d=await(await fetch(WXURL,{cache:'no-store'})).json(),k=wxKey(d.condition)||wxKey(d.themeCode);
+    if(!S.auto)return;if(k){S.weather=k;wxNote=(d.location&&d.location.name)||'New York'}else wxNote='Unknown: '+d.condition}
+  catch(e){if(S.auto)wxNote='Offline'}
+  repaint();save();
+}
+seg($('wxauto'),[[true,'Auto'],[false,'Manual']],()=>S.auto,v=>{if(v===S.auto)return;S.auto=v;wxNote=v?'Loading':'';wxPull()});
+paints.push(()=>{$('wxSrc').hidden=!S.auto;$('wxSrc').textContent=S.auto?(/^(Loading|Offline|Unknown)/.test(wxNote)?wxNote:'Live weather: '+wxNote+', New York'):''});
+setInterval(wxPull,600000);
 seg($('zoom'),[[false,'Off'],[true,'On']],()=>S.zoom,v=>S.zoom=v);
 seg($('bstyle'),Object.keys(FSTY).map(k=>[k,FSTY[k].name]),()=>S.style,v=>{S.style=v;layout();favicon()});
 const floorsEl=$('floors');floorsEl.addEventListener('input',()=>{ROWS=clamp(+floorsEl.value|0,1,24);layout();repaint();save()});
@@ -1879,9 +1898,9 @@ if(typeof MutationObserver!=='undefined')new MutationObserver(fade).observe(desk
 desk.addEventListener('scroll',fade);addEventListener('resize',fade);fade();
 
 const KEY='twelve-windows-v2';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,zoom:S.zoom,weekend:S.weekend,speed:S.speed}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,zoom:S.zoom,auto:S.auto,weekend:S.weekend,speed:S.speed}))}catch(e){}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
+if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.auto=!!saved.auto;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 let last=performance.now(),uiT=0;
@@ -1892,7 +1911,7 @@ function loop(now){
   uiT-=dt;if(uiT<=0){uiT=.25;clock();status();if(!dragging)slider.value=S.t|0}
   requestAnimationFrame(loop);
 }
-layout();S.sel=null;repaint();favicon();clock();stepFrame(0);
+layout();S.sel=null;repaint();favicon();clock();stepFrame(0);if(S.auto){wxNote='Loading';repaint();wxPull()}
 requestAnimationFrame(loop);
 window.__sim={S,rooms,frame:stepFrame,env,resyncAll};
 })();

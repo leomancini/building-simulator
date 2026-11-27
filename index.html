@@ -80,7 +80,7 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
    <div class="view" id="vMain">
     <section class="group">
       <p class="label">Time<i></i><b id="daylabel">Weekday dusk</b></p>
-      <div class="clock"><b id="clock">17:40</b><span>Pop <b id="tPop">00</b><i></i>Lit <b id="tLit">00/12</b></span></div>
+      <div class="clock"><b id="clock">5:40 PM</b><span>Pop <b id="tPop">00</b><i></i>Lit <b id="tLit">00/12</b></span></div>
       <input type="range" id="time" min="0" max="1439" step="1" value="1060" aria-label="Time of day">
       <div class="seg" id="speed" role="group" aria-label="Clock speed"></div>
       <div class="seg" id="day" role="group" aria-label="Day of week"></div>
@@ -1317,7 +1317,7 @@ function rname(room){
 }
 const TYPES=Object.keys(BIZ);
 const DEFAULT=['apartment','studio','apartment','apartment','office','office','gym','office','cafe','bookshop','restaurant','bar'];
-const VERB={type:'at a desk',sleep:'asleep',eat:'at a table',run:'on the treadmill',lift:'lifting',dance:'dancing',paint:'painting',walk:'walking',drink:'having a drink',browse:'browsing',read:'reading',work:'working',sit:'on the sofa',phone:'on the phone',box:'at the punching bag',stretch:'stretching',stand:'standing'};
+const VERB={type:'Working',work:'Working',sleep:'Sleeping',eat:'Eating',drink:'Drinking',run:'Running',lift:'Lifting',box:'Boxing',stretch:'Stretching',dance:'Dancing',paint:'Painting',browse:'Browsing',read:'Reading',sit:'Sitting',phone:'On the phone',stand:'Standing',walk:'Walking'};
 
 /* ---------- rooms and agents ---------- */
 let rooms=[];const ALL={};
@@ -1791,7 +1791,9 @@ function seg(el,opts,get,set){
   opts.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b._v=v;b.onclick=()=>{set(v);repaint();save()};el.appendChild(b)});
   paints.push(()=>{for(const b of el.children)b.setAttribute('aria-pressed',String(get()===b._v))});
 }
-const repaint=()=>{paints.forEach(p=>p());const u=S.sel,was=$('vUnit').hidden;$('vUnit').hidden=!u;$('vMain').hidden=!!u;if(u){$('unitName').textContent=rname(u);$('uKind').textContent=u.v?u.biz.name+' / '+vname(u):u.biz.name;$('unitKey').textContent='Unit '+u.key;$('uVer').textContent=u.biz.name+' '+(u.v+1)+'/'+NV}if(was===!!u){const d=document.querySelector('.desk');if(d)d.scrollTop=0}status()};
+const hashSel=()=>{const k=typeof location==='undefined'?'':location.hash.slice(1).toUpperCase();return rooms.find(r=>r.key===k)||null};
+const repaint=()=>{paints.forEach(p=>p());const hs=S.sel?'#'+S.sel.key.toLowerCase():'';if(typeof location!=='undefined'&&location.hash!==hs)try{history.replaceState(null,'',hs||location.pathname+location.search)}catch(e){}
+  const u=S.sel,was=$('vUnit').hidden;$('vUnit').hidden=!u;$('vMain').hidden=!!u;if(u){$('unitName').textContent=rname(u);$('uKind').textContent=u.v?u.biz.name+' / '+vname(u):u.biz.name;$('unitKey').textContent='Unit '+u.key;$('uVer').textContent=u.biz.name+' '+(u.v+1)+'/'+NV}if(was===!!u){const d=document.querySelector('.desk');if(d)d.scrollTop=0}status()};
 const resyncAll=()=>rooms.forEach(resync);
 seg($('speed'),[[0,'Pause'],[1,'Slow'],[10,'Normal'],[60,'Fast']],()=>S.speed,v=>S.speed=v);
 seg($('day'),[[false,'Weekday'],[true,'Weekend']],()=>S.weekend,v=>{S.weekend=v;resyncAll()});
@@ -1825,22 +1827,23 @@ $('reset').onclick=()=>{rooms.forEach(r=>{r.mode='auto';setType(r,homeType(r.f,r
 function status(){
   const r=S.sel,h=hour();
   if(r){
-    const b=r.biz,hm=v=>{v=((v%24)+24)%24;return String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round(v%1*60)).padStart(2,'0')};
+    const b=r.biz,hm=v=>t12(Math.round((((v%24)+24)%24)*60)%1440);
     $('uOpen').textContent=b.open?(inSpan(h,b.open[0],b.open[1])?'Open':'Closed'):r.type==='vacant'?'Unlet':'Private';
     $('uHours').textContent=b.open?hm(b.open[0])+' - '+hm(b.open[1]):'-';
     const n=r.agents.length,c={};
-    for(const a of r.agents){const v=VERB[a.state==='at'?a.spot.pose:'walk']||'inside';c[v]=(c[v]||0)+1}
+    for(const a of r.agents){const v=VERB[a.state==='at'?a.spot.pose:'walk']||'Standing';c[v]=(c[v]||0)+1}
     $('uPop').textContent=String(n).padStart(2,'0');
-    {const top=Object.keys(c).sort((a,b)=>c[b]-c[a]),rest=n-(c[top[0]]||0);
-      $('unitStatus').textContent=n?c[top[0]]+' '+top[0]+(rest?', +'+rest+' more':''):r.type==='vacant'?'Nobody has moved in':r.type==='apartment'?'Nobody home':'Empty'}
+    {const ks=Object.keys(c),still=ks.filter(k=>k!=='Walking'),top=(still.length?still:ks).sort((a,b)=>c[b]-c[a]||(a<b?-1:1))[0];
+      $('unitStatus').textContent=n?top:'Empty'}
     $('uLit').textContent=(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':'');
     $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
   }
   $('tPop').textContent=String(rooms.reduce((a,q)=>a+q.agents.length,0)).padStart(2,'0');$('tLit').textContent=String(rooms.filter(q=>q.lit).length).padStart(2,'0')+'/'+String(rooms.length).padStart(2,'0');
 }
 const PHASE=[[5,'night'],[7,'dawn'],[11.5,'morning'],[13.5,'midday'],[17.5,'afternoon'],[19.8,'dusk'],[23,'evening'],[24.1,'night']];
+const t12=m=>{const h=m/60|0;return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')};
 function clock(){
-  const m=S.t|0;$('clock').textContent=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const m=S.t|0;$('clock').textContent=t12(m);
   $('daylabel').textContent=(S.weekend?'Weekend ':'Weekday ')+PHASE.find(p=>m/60<p[0])[1];
 }
 const slider=$('time');let dragging=false;
@@ -1912,7 +1915,7 @@ function loop(now){
   uiT-=dt;if(uiT<=0){uiT=.25;clock();status();if(!dragging)slider.value=S.t|0}
   requestAnimationFrame(loop);
 }
-layout();S.sel=null;repaint();favicon();clock();stepFrame(0);if(S.auto){wxNote='Loading';repaint();wxPull()}
+layout();S.sel=hashSel();if(S.sel)reveal(S.sel);repaint();addEventListener('hashchange',()=>{const r=hashSel();if(r!==S.sel){S.sel=r;if(r)reveal(r);repaint()}});favicon();clock();stepFrame(0);if(S.auto){wxNote='Loading';repaint();wxPull()}
 requestAnimationFrame(loop);
 window.__sim={S,rooms,frame:stepFrame,env,resyncAll};
 })();

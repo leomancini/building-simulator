@@ -76,7 +76,7 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 .kiosk .kcard.on{opacity:1;transform:none;transition-delay:.6s}
 .kcard .label{font-size:inherit}
 .kcard>b{font-weight:400;font-size:calc(var(--kf)*2.2);line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.kcard .rows{font-size:inherit;margin:0;padding-top:calc(var(--kf)*.5);gap:calc(var(--kf)*.25) var(--kf);border-top-color:rgba(255,255,255,.3)}
+.kcard .rows{font-size:inherit;margin:0;padding-top:calc(var(--kf)*.5);gap:calc(var(--kf)*.25) var(--kf);border-top:0}
 .kcard .label{color:#bbb}.kcard .rows dt{color:#bbb}
 </style>
 </head>
@@ -298,6 +298,7 @@ function mkLook(kind){
     case'barber':L.shirt='#f4f4f4';L.apron='#2f4858';break;
     case'doctor':L.shirt='#f4f4f4';L.pants='#3d7ea6';L.long=true;L.collar=true;break;
     case'artist':L.shirt='#e9e4d8';L.apron='#6a7fa8';break;
+    case'builder':L.shirt='#f28c28';L.pants='#3b4a6b';L.style=4;L.cap='#f2c230';L.long=true;L.shoe='#3b2a20';break;
   }
   L.sleeve=dark(L.shirt,.16);L.shirt2=light(L.shirt,.22);L.skin2=dark(L.skin,.16);L.hair2=light(L.hair,.22);L.pants2=dark(L.pants,.25);
   L.blanket2=light(L.blanket,.25);L.blanket3=dark(L.blanket,.2);
@@ -1407,6 +1408,8 @@ function resync(room){
   if(room.biz.tick&&room.st.p)room.st.p.forEach((p,i)=>{p.length=0;if(at(room,'e'+(i+1)))for(let k=0;k<80;k++)p.push([fl(Math.random()*9.5),fl(Math.random()*14),1+fl(Math.random()*2),PAINTS[(room.i+i*3+(Math.random()*3|0))%8]])});
 }
 function updateRoom(room,dt){
+  if(room.dust>0)room.dust=Math.max(0,room.dust-dt*.9);
+  if(room.build){tickBuild(room,dt);room.lit=true;return}
   const h=hour(),b=room.biz;
   if(room.doorT>0)room.doorT-=dt;
   for(const s of room.slots){
@@ -1431,6 +1434,56 @@ function updateRoom(room,dt){
   const awake=room.agents.some(a=>!(a.state==='at'&&a.spot.pose==='sleep'));
   room.lit=room.mode==='on'?true:room.mode==='off'?false:(awake||!!(b.autoLit&&inSpan(h,b.open[0],b.open[1])));
 }
+/* ---------- construction (kiosk): between tenants a unit is stripped, painted in the new tenant's colour by a
+   roller crew working left to right, then opens. A puff of dust hides the swap at each end. ---------- */
+function startBuild(room,type,v){
+  room.build={t:0,type,v,front:0,col:BIZ[type].swatch,
+    a:{x:4,tx:4,st:'wait',tk:0,timer:2,L:mkLook('builder')},
+    b:{x:DOORX,tx:60,st:'walk',tk:0,timer:0,L:mkLook('builder'),pose:'walk'}};
+  room.agents=[];room.dust=1;
+}
+function tickBuild(room,dt){
+  const B=room.build,A=B.a,C=B.b,SX=B.front<52?70:12;B.t+=dt;A.tk+=dt;C.tk+=dt;
+  /* roller: paint a strip, step along, repeat */
+  const walk=(m,sp)=>{const d=m.tx-m.x;if(Math.abs(d)<=sp*dt){m.x=m.tx;return true}m.x+=Math.sign(d)*sp*dt;m.dir=Math.sign(d);return false};
+  if(A.st==='wait'){A.timer-=dt;if(A.timer<=0)A.st='paint'}
+  else if(A.st==='paint'){B.front=Math.min(RW,B.front+10*dt,A.x+16);if(B.front>=RW)A.st='done';else if(B.front>=A.x+16){A.st='move';A.tx=Math.min(A.x+16,RW-14)}}
+  else if(A.st==='move'){if(walk(A,17))A.st='paint'}
+  else if(A.st==='done'){A.tx=RW*.4;walk(A,17)}
+  /* helper: cuts at the sawhorse, fetches things, wanders */
+  C.timer-=dt;
+  if(C.st==='walk'){if(walk(C,17)){C.st='stay';C.timer=rnd(1.5,4);C.pose=Math.abs(C.x-(SX+4))<3?'work':pick(['stand','work','phone'])}}
+  else if(C.timer<=0){C.st='walk';C.tx=Math.random()<.55?SX+4:fl(rnd(8,RW-16));C.pose='walk'}
+  if(A.st==='done'&&B.front>=RW){B.end=(B.end||0)+dt;if(B.end>1.6&&!B.out){B.out=1;room.dust=1;finishBuild(room)}}
+}
+function finishBuild(room){const B=room.build;room.build=null;setType(room,B.type);setVar(room,B.v);room.dust=1}
+function drawBuild(room){
+  const B=room.build,sd=room.i0,f=fl(B.front),SX=B.front<52?70:12;
+  R(0,0,RW,RH,'#a9a397');
+  for(let x=6;x<RW;x+=12)R(x,0,.5,50,'rgba(0,0,0,.07)');
+  for(let i=0;i<9;i++)R(fl(hash(i+sd)*90),fl(hash(i*3+sd)*40),8+fl(hash(i*7+sd)*10),4+fl(hash(i*5)*4),i%2?'rgba(255,255,255,.1)':'rgba(0,0,0,.07)');
+  if(f>0){R(0,0,f,50,B.col);for(let x=0;x<f;x+=2)R(x,0,.5,50,x%4?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)');for(let y=1;y<50;y+=3)R(f,y,.5+fl(hash(y+sd)*2),1.5,B.col)}
+  /* floor and drop cloth */
+  R(0,50,RW,6,'#6b5a48');R(0,50,RW,.5,'rgba(0,0,0,.25)');R(3,51.5,RW-6,3.5,'#e2dccd');for(let x=9;x<RW-6;x+=13)R(x,51.5,.5,3.5,'rgba(0,0,0,.1)');
+  for(let i=0;i<7;i++)if(hash(i*9+sd)*RW<f)R(fl(hash(i*9+sd)*RW),52+fl(hash(i)*2),1,.5,B.col);
+  /* bare work lights */
+  for(const x of [16,88]){R(x,0,.5,7,'#22232b');disc(x+.25,8,1.5,'#fff6d8');disc(x+.25,8,6,'rgba(255,240,200,.1)');disc(x+.25,8,11,'rgba(255,240,200,.05)')}
+  /* coming soon board on two cords */
+  R(34,0,.5,13,'#55585f');R(70,0,.5,13,'#55585f');R(29,13,47,9,'#f2c230');R(29,13,47,.5,HL2);R(29,21.5,47,.5,SH2);text('COMING SOON',31,15,'#22232b');
+  /* sawhorse, toolbox, ladder, bucket */
+  R(SX,46,18,1.5,'#c9a46a');R(SX,46,18,.5,HL2);R(SX+1,47.5,.5,7.5,'#8a6a45');R(SX+16,47.5,.5,7.5,'#8a6a45');R(SX+3,47.5,.5,7.5,'#8a6a45');R(SX+14,47.5,.5,7.5,'#8a6a45');
+  R(SX+5,52,6,3,'#c8323a');R(SX+7,51,2,1,'#22232b');
+  const lx=SX<50?SX+22:SX-14;R(lx,29,1,26,'#c9ccd2');R(lx+8,29,1,26,'#c9ccd2');for(let i=0;i<5;i++)R(lx,33+i*5,9,.5,'#9aa0a8');R(lx-1,28,11,1.5,'#8a8d94');
+  const bx=Math.max(2,Math.min(RW-8,fl(B.a.x)-6));R(bx,51,4,4,'#d9d2c0');R(bx,51,4,.5,HL2);R(bx,51.5,4,1,B.col);
+  /* crew */
+  const A=B.a,C=B.b,pa=A.st==='paint';
+  person(A.x,FY,1,pa?'paint':A.st==='move'||A.st==='done'&&A.x!==A.tx?'walk':'stand',A.tk,A.L);
+  if(A.st!=='done'){const dy=pa?[-6,-3,0,-3][Math.floor(A.tk*2)%4]:0,px=fl(A.x)+9;R(px,FY-28+dy,.5,16,'#8a8d94');R(px-1,FY-30+dy,3.5,2.5,B.col);R(px-1,FY-30+dy,3.5,.5,HL2)}
+  person(C.x,FY,C.dir||-1,C.pose,C.tk,C.L);
+  if(C.pose==='work'&&Math.abs(C.x-(SX+4))<3&&Math.floor(T*12)%3)for(let k=0;k<4;k++)R(fl(SX+9+Math.random()*4),fl(44-Math.random()*4),.5,.5,k%2?'#ffd36b':'#fff3c0');
+  /* dust in the light */
+  for(let i=0;i<14;i++)R(fl((hash(i+sd)*RW+T*(2+i%3))%RW),fl(12+hash(i*5+sd)*34+Math.sin(T*.7+i)*2),.5,.5,'rgba(255,255,255,.4)');
+}
 let SPINR=false;const RIDES={run:1,lift:1,box:1},isSpin=r=>r.type==='gym'&&(vspec(r)||{}).n==='Spin studio';
 function drawAgent(a){
   const s=a.state==='at';let pose=s?a.spot.pose:'walk',fy=FY+(s&&a.spot.y||0);
@@ -1441,6 +1494,7 @@ function drawAgent(a){
 function drawRoom(room){
   const b=room.biz;
   g.save();g.translate(room.x,room.y);g.beginPath();g.rect(0,0,RW,RH);g.clip();
+  if(room.build){drawBuild(room);if(env.day<.7)R(0,0,RW,RH,`rgba(255,190,110,${.08*(1-env.day)})`)}else{
   const vs=vspec(room);VI=vs?room.v:0;SUBS=vs&&vs.s&&SIGNS[room.type]?[SIGNS[room.type],vs.s,vs.sc]:null;
   MIR=!!(vs&&vs.m);if(MIR){g.translate(RW,0);g.scale(-1,1)}
   SPINR=isSpin(room);CUR=vs;b.back(room);CUR=null;
@@ -1451,12 +1505,13 @@ function drawRoom(room){
   const tn=(vs&&vs.tint)||b.tint;
   if(room.lit){if(tn)R(0,0,RW,RH,tn);else if(env.day<.7)R(0,0,RW,RH,`rgba(255,180,80,${.09*(1-env.day)})`)}
   else R(0,0,RW,RH,`rgba(7,10,28,${.22+.6*(1-env.day)})`);
-  CUR=vs;if(b.glow)b.glow(room);CUR=null;SUBS=null;VI=0;SPINR=false;
+  CUR=vs;if(b.glow)b.glow(room);CUR=null;SUBS=null;VI=0;SPINR=false;}
   /* glass: slanted reflections, stronger by day */
   const ga=.025+.045*env.rawDay;
   for(let i=0;i<14;i++){R(20+i*2,i*4,9,4,`rgba(255,255,255,${ga})`);R(36+i*2,i*4,2.5,4,`rgba(255,255,255,${ga})`);R(78+i*2,i*4,4,4,`rgba(255,255,255,${ga*.7})`)}
   if(env.rain>.2)for(let i=0;i<16;i++){const p=(hash(i+room.i*7)+T*(.05+hash(i*3)*.12))%1;R(fl(hash(i*5+room.i)*RW),fl(p*RH),.5,1.5+hash(i)*2,`rgba(210,228,255,${.35*env.rain})`)}
   if(env.flash>.05&&!room.lit)R(0,0,RW,RH,`rgba(220,230,255,${env.flash*.25})`);
+  if(room.dust>0)R(0,0,RW,RH,`rgba(236,230,216,${room.dust*.85})`);
   MIR=false;g.restore();
 }
 
@@ -1867,9 +1922,12 @@ function status(){
     $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
   }
   if(KIOSK){const k=$('kcard');k.classList.toggle('on',!!r);if(r){
-    $('kKey').textContent='Unit '+r.key;$('kTime').textContent=$('clock').textContent;$('kName').textContent=rname(r);
-    $('kKind').textContent=r.biz.name;$('kStyle').textContent=r.v?vname(r):'Standard';$('kOpen').textContent=openOf(r);
-    $('kPop').textContent=String(r.agents.length).padStart(2,'0');$('kAct').textContent=actOf(r)}}
+    $('kKey').textContent='Unit '+r.key;$('kTime').textContent=$('clock').textContent;const B=r.build;
+    if(B){const nb=BIZ[B.type],nv=B.v&&nb.vars&&nb.vars[B.v-1];
+      $('kName').textContent='Coming soon';$('kKind').textContent=nb.name;$('kStyle').textContent=nv?nv.n:'Standard';
+      $('kOpen').textContent='Under construction';$('kPop').textContent='02';$('kAct').textContent=B.front>=RW?'Finishing up':B.front>0?'Painting':'Setting up'}
+    else{$('kName').textContent=rname(r);$('kKind').textContent=r.biz.name;$('kStyle').textContent=r.v?vname(r):'Standard';$('kOpen').textContent=openOf(r);
+    $('kPop').textContent=String(r.agents.length).padStart(2,'0');$('kAct').textContent=actOf(r)}}}
   $('tPop').textContent=String(rooms.reduce((a,q)=>a+q.agents.length,0)).padStart(2,'0');$('tLit').textContent=String(rooms.filter(q=>q.lit).length).padStart(2,'0')+'/'+String(rooms.length).padStart(2,'0');
 }
 const PHASE=[[5,'night'],[7,'dawn'],[11.5,'morning'],[13.5,'midday'],[17.5,'afternoon'],[19.8,'dusk'],[23,'evening'],[24.1,'night']];
@@ -1973,11 +2031,15 @@ if(KIOSK){
   S.weather=pick(['clear','clear','cloudy',...WXK]);Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
   layout();rooms.forEach(newTenant);resyncAll();favicon();clock();
   (function weather(){S.weather=pick(['clear','clear','cloudy',...WXK.filter(k=>k!==S.weather)]);later(weather,between(45,90))})();
-  (function tenant(){const o=rooms.filter(r=>r!==S.sel);if(o.length)newTenant(pick(o));later(tenant,between(5,10))})();
+  /* a new tenant arrives via a construction phase; at most three units under construction at once */
+  (function tenant(){const o=rooms.filter(r=>r!==S.sel&&!r.build);
+    if(o.length&&rooms.filter(r=>r.build).length<3){const r=pick(o);startBuild(r,pick(TYPES.filter(t=>t!==r.type&&t!=='vacant')),Math.random()*NV|0)}
+    later(tenant,between(6,11))})();
   let lastT=S.t;(function day(){if(S.t<lastT)S.weekend=Math.random()<2/7;lastT=S.t;later(day,1000)})();
   let zooms=0;
   function zoom(){
-    const o=rooms.filter(r=>r.agents.length);
+    const o=rooms.filter(r=>r.agents.length),fresh=rooms.filter(r=>r.build&&r.build.t<4);
+    if(fresh.length&&Math.random()<.4)o.splice(0,o.length,...fresh);
     if(o.length){S.sel=pick(o);
       if(++zooms%3===0)later(()=>{S.style=pick(Object.keys(FSTY).filter(k=>k!==S.style));layout();favicon()},2500);
       later(()=>S.sel=null,between(8,11))}

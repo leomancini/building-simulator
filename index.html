@@ -70,12 +70,13 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 /* kiosk (?kiosk): the building alone, edge to edge, cycling through random scenes */
 .kiosk .app{display:block;height:100dvh;padding:0}.kiosk .stage{height:100%;aspect-ratio:auto;border-radius:0}.kiosk .desk,.kiosk .tip{display:none!important}
 .kiosk canvas{cursor:none;transition:opacity .9s ease}.kiosk canvas.fade{opacity:0}
-.kcard{display:none}
-.kiosk .kcard{display:flex;flex-direction:column;gap:10px;position:absolute;left:0;top:0;z-index:2;padding:0;font-size:calc(var(--fs)*1.4);line-height:calc(var(--lh)*1.4);opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+/* kiosk card type scales with the screen height (25px at 1080p), snapped to the pixel font's 5px grid; set in layout() */
+:root{--kf:25px}.kcard{display:none}
+.kiosk .kcard{display:flex;flex-direction:column;gap:calc(var(--kf)*.4);position:absolute;left:0;top:0;z-index:2;padding:0;font-size:var(--kf);line-height:calc(var(--kf)*1.45);opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
 .kiosk .kcard.on{opacity:1;transform:none;transition-delay:.6s}
 .kcard .label{font-size:inherit}
-.kcard>b{font-weight:400;font-size:calc(var(--fs)*3.2);line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.kcard .rows{font-size:inherit;margin:0;padding-top:12px;gap:6px 24px;border-top-color:rgba(255,255,255,.3)}
+.kcard>b{font-weight:400;font-size:calc(var(--kf)*2.2);line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.kcard .rows{font-size:inherit;margin:0;padding-top:calc(var(--kf)*.5);gap:calc(var(--kf)*.25) var(--kf);border-top-color:rgba(255,255,255,.3)}
 .kcard .label{color:#bbb}.kcard .rows dt{color:#bbb}
 </style>
 </head>
@@ -1779,7 +1780,7 @@ function stepFrame(dt){
   const outline=(r,c)=>{R(r.x-2,r.y-2,RW+4,1,c);R(r.x-2,r.y+RH+1,RW+4,1,c);R(r.x-2,r.y-2,1,RH+4,c);R(r.x+RW+1,r.y-2,1,RH+4,c)};
   if(S.sel){
     /* dim everything but the selected unit, then mark its corners with brackets */
-    const r=S.sel,d='rgba(3,4,10,.55)',x0=r.x-4,y0=r.y-4,w=RW+8,h=RH+8,yb=Math.max(y0+h,Y0);
+    const r=S.sel,d=KIOSK?'rgba(3,4,10,.8)':'rgba(3,4,10,.55)',x0=r.x-4,y0=r.y-4,w=RW+8,h=RH+8,yb=Math.max(y0+h,Y0);
     {const i=1.5,ya=y0+i,yz=Math.max(y0+h-i,Y0);/* the lit box ends at the inner edge of the corner brackets */
     R(0,Y0,W,Math.max(0,ya-Y0),d);R(0,yz,W,Math.max(0,Y0+VH-yz),d);R(0,ya,x0+i,h-2*i,d);R(x0+w-i,ya,W-x0-w+i,h-2*i,d)}
     for(const[cx,sx]of[[x0-1,1],[x0+w+1,-1]])for(const[cy,sy]of[[y0-1,1],[y0+h+1,-1]]){R(sx>0?cx:cx-9,sy>0?cy:cy-2.5,9,2.5,'#fff');R(sx>0?cx:cx-2.5,sy>0?cy:cy-9,2.5,9,'#fff')}
@@ -1797,9 +1798,12 @@ function stepFrame(dt){
   /* present the visible band of the world */
   /* zoom: ease towards the selected unit, keeping the picture covering the stage */
   {const r=S.sel,a=1-Math.exp(-dt*7);
-    if(r){const fx=r.x+RW/2,fy=r.y+RH/2+(KIOSK?RH*.55:0);if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
+    /* kiosk: zoom out far enough that the unit and its info card (KCH canvas px tall) both fit, and centre the pair */
+    let kT=clamp(Math.min((KIOSK?.42:.5)*cv.width/(RW*V.s),(KIOSK?.4:.55)*cv.height/(RH*V.s)),1,4),off=0;
+    if(KIOSK){const m=cv.height*.06;kT=clamp(Math.min(kT,(cv.height-KCH-3*m)/((RH+10)*V.s)),1,6);off=(KCH+m)/2/(kT*V.s)}
+    if(r){const fx=r.x+RW/2,fy=r.y+RH/2+off;if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
     Z.t+=((r&&S.zoom?1:0)-Z.t)*a;if(!(r&&S.zoom)&&Z.t<.002)Z.t=0;
-    const kT=clamp(Math.min((KIOSK?.42:.5)*cv.width/(RW*V.s),(KIOSK?.4:.55)*cv.height/(RH*V.s)),1,4),bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
+    const bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
     Z.k=1+(kT-1)*Z.t;
     Z.tx=clamp(bx+(cv.width/2-bx)*Z.t-bx*Z.k,cv.width*(1-Z.k),0);Z.ty=clamp(by+(cv.height/2-by)*Z.t-by*Z.k,cv.height*(1-Z.k),0)}
   view.setTransform(1,0,0,1,0,0);view.imageSmoothingEnabled=V.s*Z.k<SC*.99;view.fillStyle=skyTop;view.fillRect(0,0,cv.width,cv.height);
@@ -1904,6 +1908,7 @@ cv.addEventListener('keydown',e=>{
 });
 
 function layout(){
+  if(KIOSK)document.documentElement.style.setProperty('--kf',Math.max(10,5*Math.round(innerHeight/216))+'px');
   const st=$('stage'),dpr=window.devicePixelRatio||1,cw=Math.max(2,Math.round((st.clientWidth||576)*dpr)),ch=Math.max(2,Math.round((st.clientHeight||346)*dpr));
   if(cv.width!==cw)cv.width=cw;if(cv.height!==ch)cv.height=ch;
   BH=ROWS*RH+(ROWS+1)*WALL;BW=COLS*RW+(COLS+1)*WALL;
@@ -1934,12 +1939,14 @@ if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.st
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 /* kiosk: keep the info card centred just below the zoomed unit (or above it when there is no room) */
+let KCH=0;
 function placeCard(r){
   const k=$('kcard'),st=$('stage'),q=st.clientWidth/cv.width,gap=16,
     px=x=>(Z.k*(V.dx+x*V.s)+Z.tx)*q,py=y=>(Z.k*(V.dy+(y-Y0)*V.s)+Z.ty)*q;
-  k.style.width=Math.round(clamp(px(r.x+RW+5)-px(r.x-5),300,Math.min(560,st.clientWidth-24)))+'px';
+  k.style.width=Math.round(clamp(px(r.x+RW+5)-px(r.x-5),420,st.clientWidth-24))+'px';
   const w=k.offsetWidth,h=k.offsetHeight;
   const cx=px(r.x+RW/2),bot=py(r.y+RH+5)+gap,top=py(r.y-5)-gap-h;
+  KCH=h/q;
   k.style.left=Math.round(clamp(cx-w/2,12,st.clientWidth-w-12))+'px';
   k.style.top=Math.round(bot+h<=st.clientHeight-12?bot:Math.max(12,top))+'px';
 }
@@ -1965,7 +1972,7 @@ if(KIOSK){
     S.sel=null;
     cv.classList.add('fade');
     later(()=>{
-      S.style=pick(Object.keys(FSTY));COLS=pick([4,4,5,6]);S.weekend=Math.random()<.35;
+      S.style=pick(Object.keys(FSTY));COLS=pick([4,5,5,6]);S.weekend=Math.random()<.35;
       S.t=pick([7,9,12,15,17,18.5,19.5,21,23,2])*60+(Math.random()*40|0);newWx();
       layout();
       rooms.forEach(r=>{r.mode='auto';setType(r,pick(TYPES.filter(t=>t!=='vacant'||Math.random()<.2)));setVar(r,Math.random()*NV|0)});

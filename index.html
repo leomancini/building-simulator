@@ -1941,12 +1941,12 @@ Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.w
 /* kiosk: keep the info card centred just below the zoomed unit (or above it when there is no room) */
 let KCH=0;
 function placeCard(r){
-  const k=$('kcard'),st=$('stage'),q=st.clientWidth/cv.width,gap=16,
+  const k=$('kcard'),st=$('stage'),q=st.clientWidth/cv.width,gap=Math.round((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kf'))||25)*1.6),
     px=x=>(Z.k*(V.dx+x*V.s)+Z.tx)*q,py=y=>(Z.k*(V.dy+(y-Y0)*V.s)+Z.ty)*q;
   k.style.width=Math.round(clamp(px(r.x+RW+5)-px(r.x-5),420,st.clientWidth-24))+'px';
   const w=k.offsetWidth,h=k.offsetHeight;
   const cx=px(r.x+RW/2),bot=py(r.y+RH+5)+gap,top=py(r.y-5)-gap-h;
-  KCH=h/q;
+  KCH=(h+gap)/q;
   k.style.left=Math.round(clamp(cx-w/2,12,st.clientWidth-w-12))+'px';
   k.style.top=Math.round(bot+h<=st.clientHeight-12?bot:Math.max(12,top))+'px';
 }

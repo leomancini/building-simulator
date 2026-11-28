@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building Simulator</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='3' width='14' height='13' fill='%238a5544'/%3E%3Crect x='14' y='3' width='1' height='13' fill='%236c4235'/%3E%3Crect x='1' y='6' width='14' height='1' fill='%237c4d3d'/%3E%3Crect x='1' y='9' width='14' height='1' fill='%237c4d3d'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%23e5ded3'/%3E%3Crect x='0' y='2' width='16' height='1' fill='%23cbbda6'/%3E%3Crect x='2' y='4' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='6' y='4' width='3' height='2' fill='%232a2238'/%3E%3Crect x='10' y='4' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='2' y='7' width='3' height='2' fill='%232a2238'/%3E%3Crect x='6' y='7' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='7' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='2' y='10' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='2' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='6' y='10' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='10' width='3' height='2' fill='%232a2238'/%3E%3Crect x='1' y='12' width='14' height='1' fill='%235b382d'/%3E%3Crect x='6' y='13' width='3' height='3' fill='%233a3028'/%3E%3Crect x='2' y='13' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='13' width='3' height='2' fill='%23ffd75e'/%3E%3Crect x='2' y='13' width='3' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='13' width='3' height='1' fill='%23fff0a8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='3' width='14' height='13' fill='%238a5544'/%3E%3Crect x='1' y='6' width='14' height='1' fill='%237c4d3d'/%3E%3Crect x='1' y='9' width='14' height='1' fill='%237c4d3d'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%23e5ded3'/%3E%3Crect x='0' y='2' width='16' height='1' fill='%23cbbda6'/%3E%3Crect x='3' y='4' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='7' y='4' width='2' height='2' fill='%232a2238'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='11' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='3' y='7' width='2' height='2' fill='%232a2238'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='11' y='7' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='11' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='3' y='10' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='3' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='7' y='10' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='11' y='10' width='2' height='2' fill='%232a2238'/%3E%3Crect x='1' y='12' width='14' height='1' fill='%235b382d'/%3E%3Crect x='7' y='13' width='2' height='3' fill='%233a3028'/%3E%3Crect x='3' y='13' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='11' y='13' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='3' y='13' width='2' height='1' fill='%23fff0a8'/%3E%3Crect x='11' y='13' width='2' height='1' fill='%23fff0a8'/%3E%3C/svg%3E">
 <style>
 :root{--fs:10px;--lh:16px;--side:300px}
 @media (min-resolution:2dppx){:root{--fs:15px;--lh:22px;--side:380px}}
@@ -262,7 +262,8 @@ function text(s,x,y,c,k=1,core=false){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];
 function disc(cx,cy,r,c){g.fillStyle=CUR?rm(c):c;for(let dy=-r;dy<=r;dy+=.5){const w=fl(Math.sqrt(r*r-dy*dy));g.fillRect(cx-w,cy+dy,2*w+.5,.5)}}
 
 /* ---------- state ---------- */
-const S={t:17*60+40,speed:10,weekend:false,weather:'clear',style:'brick',zoom:false,auto:false,sel:null,hover:null};
+const NOW=new Date();
+const S={t:NOW.getHours()*60+NOW.getMinutes(),speed:10,weekend:NOW.getDay()%6===0,weather:'clear',style:'brick',zoom:false,auto:false,sel:null,hover:null};
 const env={day:1,rawDay:1,over:0,cloud:.2,rain:0,snow:0,fog:0,cover:0,wet:0,flash:0,flow:1,nightA:0};
 const WX={
   clear:{label:'Clear',cloud:.2,over:0,rain:0,snow:0,fog:0,flow:1},
@@ -1583,20 +1584,20 @@ function facadeWall(F,Wc){
 }
 function favicon(){
   try{
-    /* a squat little building filling the 16 grid: roof, three floors of wide windows (some lit), a door at street level, coloured from the current style */
+    /* a front-on little building filling the 16 grid: roof, three floors of small windows (some lit), a door at street level, coloured from the current style */
     const F=FSTY[S.style]||FSTY.brick,Wc=shades(F.wall),T=shades(F.trim),dk=hex(F.wall).reduce((a,b)=>a+b)<300,r=(x,y,w,h,c)=>`<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${c}'/>`;
-    let v=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>`+r(1,3,14,13,F.wall)+r(14,3,1,13,Wc[4]);
+    let v=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>`+r(1,3,14,13,F.wall);
     if(F.pat==='tudor')v+=r(1,3,1,9,F.trim)+r(14,3,1,9,F.trim)+r(1,6,14,1,F.trim)+r(1,9,14,1,F.trim);
     if(F.pat==='tile')v+=r(1,3,14,1,'#2f6fb0')+r(1,12,14,1,'#2f6fb0');
-    if(F.pat==='rib')for(let x=1;x<14;x+=4)v+=r(x,3,1,9,Wc[4]);
+    if(F.pat==='rib')for(const x of[1,5,10,14])v+=r(x,3,1,9,Wc[4]);
     if(F.pat==='brick')v+=r(1,6,14,1,Wc[3])+r(1,9,14,1,Wc[3]);
     if(F.roof==='mansard'){const c=shades(F.roofc);v+=r(3,0,10,1,c[1])+r(2,1,12,1,c[2])+r(0,2,16,1,c[4])}
     else if(F.roof==='step')v+=r(6,0,4,1,T[0])+r(3,1,10,1,T[1])+r(0,2,16,1,T[2]);
     else if(F.roof==='flat')v+=r(11,0,2,2,dk?T[0]:T[4])+r(0,2,16,1,dk?T[1]:T[3]);
     else v+=r(1,1,14,1,T[0])+r(0,2,16,1,T[2]);
     const lit=[1,0,1,0,1,1,1,1,0];
-    for(let j=0;j<3;j++)for(let i=0;i<3;i++){const x=2+i*4,y=4+j*3;v+=lit[j*3+i]?r(x,y,3,2,'#ffd75e')+r(x,y,1,1,'#fff0a8'):r(x,y,3,2,'#2a2238')}
-    v+=r(1,12,14,1,Wc[5])+r(6,13,3,3,F.frame)+r(2,13,3,2,'#ffd75e')+r(10,13,3,2,'#ffd75e')+r(2,13,3,1,'#fff0a8')+r(10,13,3,1,'#fff0a8')+'</svg>';
+    for(let j=0;j<3;j++)for(let i=0;i<3;i++){const x=3+i*4,y=4+j*3;v+=lit[j*3+i]?r(x,y,2,2,'#ffd75e')+r(x,y,1,1,'#fff0a8'):r(x,y,2,2,'#2a2238')}
+    v+=r(1,12,14,1,Wc[5])+r(7,13,2,3,F.frame)+r(3,13,2,2,'#ffd75e')+r(11,13,2,2,'#ffd75e')+r(3,13,2,1,'#fff0a8')+r(11,13,2,1,'#fff0a8')+'</svg>';
     document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(v);
   }catch(e){}
 }
@@ -1994,7 +1995,7 @@ addEventListener('resize',layout);
 const KEY='twelve-windows-v2';
 function save(){if(KIOSK)return;try{localStorage.setItem(KEY,JSON.stringify({floors:ROWS,cols:COLS,types:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.type])),modes:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.mode])),vars:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.v])),names:Object.fromEntries(Object.values(ALL).map(r=>[r.key,r.ns])),weather:S.weather,style:S.style,zoom:S.zoom,auto:S.auto,weekend:S.weekend,speed:S.speed}))}catch(e){}}
 let saved=null;if(!KIOSK)try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.auto=!!saved.auto;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
+if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.auto=!!saved.auto;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 /* kiosk: keep the info card centred just below the zoomed unit (or above it when there is no room) */

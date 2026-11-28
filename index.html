@@ -163,6 +163,7 @@ const main=BUF.getContext('2d'),V={dx:0,dy:0,s:SC};let skyTop='#000';
 let g=main;
 const KIOSK=typeof location!=='undefined'&&new URLSearchParams(location.search).has('kiosk');
 if(KIOSK){document.documentElement.classList.add('kiosk');ROWS=4}
+let kHide=false;/* kiosk: card hidden ahead of a zoom-out */
 
 /* ---------- helpers ---------- */
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
@@ -1921,7 +1922,7 @@ function status(){
     $('uLit').textContent=(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':'');
     $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
   }
-  if(KIOSK){const k=$('kcard');k.classList.toggle('on',!!r);if(r){
+  if(KIOSK){const k=$('kcard');k.classList.toggle('on',!!r&&!kHide);if(r){
     $('kKey').textContent='Unit '+r.key;$('kTime').textContent=$('clock').textContent;const B=r.build;
     if(B){const nb=BIZ[B.type],nv=B.v&&nb.vars&&nb.vars[B.v-1];
       $('kName').textContent='Coming soon';$('kKind').textContent=nb.name;$('kStyle').textContent=nv?nv.n:'Standard';
@@ -2040,9 +2041,10 @@ if(KIOSK){
   function zoom(){
     const o=rooms.filter(r=>r.agents.length),fresh=rooms.filter(r=>r.build&&r.build.t<4);
     if(fresh.length&&Math.random()<.4)o.splice(0,o.length,...fresh);
-    if(o.length){S.sel=pick(o);
+    if(o.length){S.sel=pick(o);kHide=false;
       if(++zooms%3===0)later(()=>{S.style=pick(Object.keys(FSTY).filter(k=>k!==S.style));layout();favicon()},2500);
-      later(()=>S.sel=null,between(8,11))}
+      /* fade the card out first, then pull back */
+      later(()=>{kHide=true;$('kcard').classList.remove('on');later(()=>S.sel=null,600)},between(8,11))}
     later(zoom,between(24,40));
   }
   later(zoom,10000);

@@ -222,7 +222,7 @@ function prop(room,p){
   switch(k){
   case'neon':{const kk=e||1,w=c.length*4*kk,on=lit&&Math.floor(T*1.3+a)%11>0;
     if(lit){R(a-2,b-2,w+3,5*kk+4,css(hex(d),.07));R(a-1,b-1,w+1,5*kk+2,css(hex(d),.07))}
-    text(c,a,b,on?d:dark(d,.55),kk);if(on&&kk>1)text(c,a+.5,b+.5,'rgba(255,255,255,.4)',kk-.5);break}
+    text(c,a,b,on?d:dark(d,.55),kk);if(on&&kk>1)text(c,a,b,'rgba(255,255,255,.4)',kk,true);/* white tube core inside each lit block */break}
   case'bulbs':for(let x=1,i=0;x<RW;x+=4.5,i++){const y=a+fl(Math.sin(x/RW*Math.PI*3)*1.5+1.5);R(x,y,4.5,.5,'#22232b');if(i%2){const c2=['#ffd36b','#ff8a6a','#8fd0ff','#a0e08a'][(i>>1)%4];R(x+1.5,y+.5,1,1.5,lit?c2:dark(c2,.4));if(lit)disc(x+2,y+1.5,2,css(hex(c2),.1))}}break;
   case'bunt':for(let x=0,i=0;x<RW;x+=6,i++){const y=a+fl(Math.sin(x/RW*Math.PI*2)+1),cc=i%2?c:b;R(x,y,6,.5,'#55585f');for(let r=0;r<4;r++)R(x+.5+r*.5,y+.5+r,5-r,1,cc)}break;
   case'hang':{const L=b||6;R(a,0,.5,L,'#8a6a45');R(a-2,L,4.5,2.5,'#b5603c');R(a-2,L,4.5,.5,HL2);for(let i=0;i<6;i++){const q=hash(i+a+sd);R(a-3+i*1.2,L+2,1,2+fl(q*6),i%2?'#4f8a5b':'#3a6e48')}break}
@@ -258,7 +258,7 @@ function prop(room,p){
   }
 }
 const FONT={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',K:'55655',L:'44447',M:'57555',N:'65555',O:'25552',P:'65644',R:'65655',S:'34216',T:'72222',U:'55557',Y:'55222',J:'11152',Q:'25563',V:'55552',W:'55775',X:'55255',Z:'71247',0:'75557',1:'26227',2:'61247',3:'71317',4:'55711',5:'74717',6:'74757',7:'71222',8:'75757',9:'75717'};
-function text(s,x,y,c,k=1){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];if(SUBS[2]){c=SUBS[2];raw=1}}if(CUR&&!raw)c=rm(c);const flip=MIR;if(flip){g.save();g.translate(2*x+s.length*4*k-k,0);g.scale(-1,1)}g.fillStyle=c;for(const ch of s){const f=FONT[ch];if(f)for(let r=0;r<5;r++){const b=+f[r];for(let i=0;i<3;i++)if(b&(4>>i))g.fillRect(x+i*k,y+r*k,k,k)}x+=4*k}if(flip)g.restore()}
+function text(s,x,y,c,k=1,core=false){let raw=0;if(SUBS&&SUBS[0]===s){s=SUBS[1];if(SUBS[2]){c=SUBS[2];raw=1}}if(CUR&&!raw)c=rm(c);const flip=MIR;if(flip){g.save();g.translate(2*x+s.length*4*k-k,0);g.scale(-1,1)}g.fillStyle=c;for(const ch of s){const f=FONT[ch];if(f)for(let r=0;r<5;r++){const b=+f[r];for(let i=0;i<3;i++)if(b&(4>>i)){if(core)g.fillRect(x+i*k+k/4,y+r*k+k/4,k/2,k/2);else g.fillRect(x+i*k,y+r*k,k,k)}}x+=4*k}if(flip)g.restore()}
 function disc(cx,cy,r,c){g.fillStyle=CUR?rm(c):c;for(let dy=-r;dy<=r;dy+=.5){const w=fl(Math.sqrt(r*r-dy*dy));g.fillRect(cx-w,cy+dy,2*w+.5,.5)}}
 
 /* ---------- state ---------- */
@@ -1409,7 +1409,6 @@ function resync(room){
   if(room.biz.tick&&room.st.p)room.st.p.forEach((p,i)=>{p.length=0;if(at(room,'e'+(i+1)))for(let k=0;k<80;k++)p.push([fl(Math.random()*9.5),fl(Math.random()*14),1+fl(Math.random()*2),PAINTS[(room.i+i*3+(Math.random()*3|0))%8]])});
 }
 function updateRoom(room,dt){
-  if(room.dust>0)room.dust=Math.max(0,room.dust-dt*.9);
   if(room.build){tickBuild(room,dt);room.lit=true;return}
   const h=hour(),b=room.biz;
   if(room.doorT>0)room.doorT-=dt;
@@ -1436,12 +1435,12 @@ function updateRoom(room,dt){
   room.lit=room.mode==='on'?true:room.mode==='off'?false:(awake||!!(b.autoLit&&inSpan(h,b.open[0],b.open[1])));
 }
 /* ---------- construction (kiosk): between tenants a unit is stripped, painted in the new tenant's colour by a
-   roller crew working left to right, then opens. A puff of dust hides the swap at each end. ---------- */
+   roller crew working left to right, then opens. ---------- */
 function startBuild(room,type,v){
   room.build={t:0,type,v,front:0,col:BIZ[type].swatch,
     a:{x:4,tx:4,st:'wait',tk:0,timer:2,L:mkLook('builder')},
     b:{x:DOORX,tx:60,st:'walk',tk:0,timer:0,L:mkLook('builder'),pose:'walk'}};
-  room.agents=[];room.dust=1;
+  room.agents=[];
 }
 function tickBuild(room,dt){
   const B=room.build,A=B.a,C=B.b,SX=B.front<52?70:12;B.t+=dt;A.tk+=dt;C.tk+=dt;
@@ -1455,9 +1454,9 @@ function tickBuild(room,dt){
   C.timer-=dt;
   if(C.st==='walk'){if(walk(C,17)){C.st='stay';C.timer=rnd(1.5,4);C.pose=Math.abs(C.x-(SX+4))<3?'work':pick(['stand','work','phone'])}}
   else if(C.timer<=0){C.st='walk';C.tx=Math.random()<.55?SX+4:fl(rnd(8,RW-16));C.pose='walk'}
-  if(A.st==='done'&&B.front>=RW){B.end=(B.end||0)+dt;if(B.end>1.6&&!B.out){B.out=1;room.dust=1;finishBuild(room)}}
+  if(A.st==='done'&&B.front>=RW){B.end=(B.end||0)+dt;if(B.end>1.6&&!B.out){B.out=1;finishBuild(room)}}
 }
-function finishBuild(room){const B=room.build;room.build=null;setType(room,B.type);setVar(room,B.v);room.dust=1}
+function finishBuild(room){const B=room.build;room.build=null;setType(room,B.type);setVar(room,B.v)}
 function drawBuild(room){
   const B=room.build,sd=room.i0,f=fl(B.front),SX=B.front<52?70:12;
   R(0,0,RW,RH,'#a9a397');
@@ -1512,7 +1511,6 @@ function drawRoom(room){
   for(let i=0;i<14;i++){R(20+i*2,i*4,9,4,`rgba(255,255,255,${ga})`);R(36+i*2,i*4,2.5,4,`rgba(255,255,255,${ga})`);R(78+i*2,i*4,4,4,`rgba(255,255,255,${ga*.7})`)}
   if(env.rain>.2)for(let i=0;i<16;i++){const p=(hash(i+room.i*7)+T*(.05+hash(i*3)*.12))%1;R(fl(hash(i*5+room.i)*RW),fl(p*RH),.5,1.5+hash(i)*2,`rgba(210,228,255,${.35*env.rain})`)}
   if(env.flash>.05&&!room.lit)R(0,0,RW,RH,`rgba(220,230,255,${env.flash*.25})`);
-  if(room.dust>0)R(0,0,RW,RH,`rgba(236,230,216,${room.dust*.85})`);
   MIR=false;g.restore();
 }
 
@@ -2033,14 +2031,16 @@ if(KIOSK){
   layout();rooms.forEach(newTenant);resyncAll();favicon();clock();
   (function weather(){S.weather=pick(['clear','clear','cloudy',...WXK.filter(k=>k!==S.weather)]);later(weather,between(45,90))})();
   /* a new tenant arrives via a construction phase; at most three units under construction at once */
-  (function tenant(){const o=rooms.filter(r=>r!==S.sel&&!r.build);
+  function tenant(){const o=rooms.filter(r=>r!==S.sel&&!r.build);
     if(o.length&&rooms.filter(r=>r.build).length<3){const r=pick(o);startBuild(r,pick(TYPES.filter(t=>t!==r.type&&t!=='vacant')),Math.random()*NV|0)}
-    later(tenant,between(6,11))})();
+    later(tenant,between(6,11))}
+  later(tenant,between(6,11));/* start with every unit open */
   let lastT=S.t;(function day(){if(S.t<lastT)S.weekend=Math.random()<2/7;lastT=S.t;later(day,1000)})();
   let zooms=0;
   function zoom(){
-    const o=rooms.filter(r=>r.agents.length),fresh=rooms.filter(r=>r.build&&r.build.t<4);
-    if(fresh.length&&Math.random()<.4)o.splice(0,o.length,...fresh);
+    let o=rooms.filter(r=>r.agents.length);const fresh=rooms.filter(r=>r.build&&r.build.t<4);
+    if(fresh.length&&(Math.random()<.4||!o.length))o=fresh;
+    if(!o.length){later(zoom,3000);return}/* nobody in at all (small hours): try again shortly */
     if(o.length){S.sel=pick(o);kHide=false;
       if(++zooms%3===0)later(()=>{S.style=pick(Object.keys(FSTY).filter(k=>k!==S.style));layout();favicon()},2500);
       /* fade the card out first, then pull back */

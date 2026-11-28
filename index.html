@@ -2052,7 +2052,9 @@ if(KIOSK){
   const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})};
   addEventListener('pointerdown',fs);addEventListener('keydown',fs);
 }
-window.__sim={S,rooms,frame:stepFrame,env,resyncAll};
+window.__sim={S,get rooms(){return rooms},frame:stepFrame,env,resyncAll,
+  /* screen rectangle (CSS px, viewport) of a unit, for scripted demos */
+  rect(r){const b=cv.getBoundingClientRect(),q=b.width/cv.width,px=x=>b.left+(Z.k*(V.dx+x*V.s)+Z.tx)*q,py=y=>b.top+(Z.k*(V.dy+(y-Y0)*V.s)+Z.ty)*q;return{x:px(r.x),y:py(r.y),w:px(r.x+RW)-px(r.x),h:py(r.y+RH)-py(r.y)}}};
 })();
 </script>
 </body>

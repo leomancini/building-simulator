@@ -1854,7 +1854,10 @@ function stepFrame(dt){
   {const r=S.sel,a=1-Math.exp(-dt*7);
     /* kiosk: zoom out far enough that the unit and its info card (KCH canvas px tall) both fit, and centre the pair */
     let kT=clamp(Math.min((KIOSK?.42:.5)*cv.width/(RW*V.s),(KIOSK?.4:.55)*cv.height/(RH*V.s)),1,4),off=0;
-    if(KIOSK){const m=cv.height*.06;kT=clamp(Math.min(kT,(cv.height-KCH-3*m)/((RH+10)*V.s)),1,6);off=(KCH+m)/2/(kT*V.s)}
+    if(KIOSK){const m=cv.height*.06;kT=clamp(Math.min(kT,(cv.height-KCH-3*m)/((RH+10)*V.s)),1,6);const u=kT*V.s;
+      /* card goes below the unit unless the world runs out first (bottom row: only the street is below), then above */
+      if(r){const need=(KCH+m)/u,below=Y0+VH-(r.y+RH+5),above=r.y-5-Y0;KUP=below<need&&above>below}
+      off=(KUP?-1:1)*(KCH+m)/2/u}
     if(r){const fx=r.x+RW/2,fy=r.y+RH/2+off;if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
     Z.t+=((r&&S.zoom?1:0)-Z.t)*a;if(!(r&&S.zoom)&&Z.t<.002)Z.t=0;
     const bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
@@ -1996,7 +1999,7 @@ if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.st
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
 /* kiosk: keep the info card centred just below the zoomed unit (or above it when there is no room) */
-let KCH=0;
+let KCH=0,KUP=false;/* KUP: card sits above the unit (decided by the zoom) */
 function placeCard(r){
   const k=$('kcard'),st=$('stage'),q=st.clientWidth/cv.width,gap=Math.round((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kf'))||25)*1.6),
     px=x=>(Z.k*(V.dx+x*V.s)+Z.tx)*q,py=y=>(Z.k*(V.dy+(y-Y0)*V.s)+Z.ty)*q;
@@ -2005,7 +2008,7 @@ function placeCard(r){
   const cx=px(r.x+RW/2),bot=py(r.y+RH+5)+gap,top=py(r.y-5)-gap-h;
   KCH=(h+gap)/q;
   k.style.left=Math.round(clamp(cx-w/2,12,st.clientWidth-w-12))+'px';
-  k.style.top=Math.round(bot+h<=st.clientHeight-12?bot:Math.max(12,top))+'px';
+  k.style.top=Math.round(clamp(KUP?top:bot,12,st.clientHeight-12-h))+'px';
 }
 let last=performance.now(),uiT=0;
 function loop(now){

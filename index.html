@@ -69,11 +69,18 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 /* kiosk (?kiosk): the building alone, edge to edge, cycling through random scenes */
 .kiosk .app{display:block;height:100dvh;padding:0}.kiosk .stage{height:100%;aspect-ratio:auto;border-radius:0}.kiosk .desk,.kiosk .tip{display:none!important}
 .kiosk canvas{cursor:none;transition:opacity .9s ease}.kiosk canvas.fade{opacity:0}
+.kcard{display:none}
+.kiosk .kcard{display:flex;flex-direction:column;gap:10px;position:absolute;left:0;top:0;z-index:2;padding:0;text-shadow:2px 2px 0 #000;font-size:calc(var(--fs)*1.4);line-height:calc(var(--lh)*1.4);opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.kiosk .kcard.on{opacity:1;transform:none;transition-delay:.6s}
+.kcard .label{font-size:inherit}
+.kcard>b{font-weight:400;font-size:calc(var(--fs)*3.2);line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.kcard .rows{font-size:inherit;margin:0;padding-top:12px;gap:6px 24px;border-top-color:rgba(255,255,255,.3)}
+.kcard .label{color:#bbb}.kcard .rows dt{color:#bbb}
 </style>
 </head>
 <body>
 <main class="app">
-  <div class="stage" id="stage"><div class="tip" id="tip" hidden><b id="tipName"></b><span id="tipKind"></span><span id="tipLive"></span></div><canvas id="cv" width="1152" height="648" tabindex="0" aria-label="Building Simulator: a brick building seen through its windows. Click a window to select it."></canvas></div>
+  <div class="stage" id="stage"><div class="tip" id="tip" hidden><b id="tipName"></b><span id="tipKind"></span><span id="tipLive"></span></div><div class="kcard" id="kcard" aria-live="polite"><p class="label"><span id="kKey">Unit</span><i></i><b id="kTime"></b></p><b id="kName"></b><dl class="rows"><dt>Type</dt><dd id="kKind"></dd><dt>Style</dt><dd id="kStyle"></dd><dt>Status</dt><dd id="kOpen"></dd><dt>People</dt><dd id="kPop"></dd><dt>Activity</dt><dd id="kAct"></dd></dl></div><canvas id="cv" width="1152" height="648" tabindex="0" aria-label="Building Simulator: a brick building seen through its windows. Click a window to select it."></canvas></div>
   <aside class="desk">
    <div class="view" id="vMain">
     <section class="group">
@@ -1770,11 +1777,10 @@ function stepFrame(dt){
   /* selection */
   const outline=(r,c)=>{R(r.x-2,r.y-2,RW+4,1,c);R(r.x-2,r.y+RH+1,RW+4,1,c);R(r.x-2,r.y-2,1,RH+4,c);R(r.x+RW+1,r.y-2,1,RH+4,c)};
   if(S.sel){
-    /* dim everything but the selected unit, then frame it with a heavy bracketed outline */
+    /* dim everything but the selected unit, then mark its corners with brackets */
     const r=S.sel,d='rgba(3,4,10,.55)',x0=r.x-4,y0=r.y-4,w=RW+8,h=RH+8,yb=Math.max(y0+h,Y0);
-    R(0,Y0,W,Math.max(0,y0-Y0),d);R(0,yb,W,Math.max(0,Y0+VH-yb),d);R(0,y0,x0,h,d);R(x0+w,y0,W-x0-w,h,d);
-    R(x0,y0,w,1,'#000');R(x0,y0+h-1,w,1,'#000');R(x0,y0,1,h,'#000');R(x0+w-1,y0,1,h,'#000');
-    R(x0+1,y0+1,w-2,1.5,'#fff');R(x0+1,y0+h-2.5,w-2,1.5,'#fff');R(x0+1,y0+1,1.5,h-2,'#fff');R(x0+w-2.5,y0+1,1.5,h-2,'#fff');
+    {const i=1.5,ya=y0+i,yz=Math.max(y0+h-i,Y0);/* the lit box ends at the inner edge of the corner brackets */
+    R(0,Y0,W,Math.max(0,ya-Y0),d);R(0,yz,W,Math.max(0,Y0+VH-yz),d);R(0,ya,x0+i,h-2*i,d);R(x0+w-i,ya,W-x0-w+i,h-2*i,d)}
     for(const[cx,sx]of[[x0-1,1],[x0+w+1,-1]])for(const[cy,sy]of[[y0-1,1],[y0+h+1,-1]]){R(sx>0?cx:cx-9,sy>0?cy:cy-2.5,9,2.5,'#fff');R(sx>0?cx:cx-2.5,sy>0?cy:cy-9,2.5,9,'#fff')}
   }
   /* weather in front */
@@ -1790,9 +1796,9 @@ function stepFrame(dt){
   /* present the visible band of the world */
   /* zoom: ease towards the selected unit, keeping the picture covering the stage */
   {const r=S.sel,a=1-Math.exp(-dt*7);
-    if(r){const fx=r.x+RW/2,fy=r.y+RH/2;if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
+    if(r){const fx=r.x+RW/2,fy=r.y+RH/2+(KIOSK?RH*.55:0);if(Z.t<.01){Z.fx=fx;Z.fy=fy}else{Z.fx+=(fx-Z.fx)*a;Z.fy+=(fy-Z.fy)*a}}
     Z.t+=((r&&S.zoom?1:0)-Z.t)*a;if(!(r&&S.zoom)&&Z.t<.002)Z.t=0;
-    const kT=clamp(Math.min(.5*cv.width/(RW*V.s),.55*cv.height/(RH*V.s)),1,4),bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
+    const kT=clamp(Math.min((KIOSK?.42:.5)*cv.width/(RW*V.s),(KIOSK?.4:.55)*cv.height/(RH*V.s)),1,4),bx=V.dx+Z.fx*V.s,by=V.dy+(Z.fy-Y0)*V.s;
     Z.k=1+(kT-1)*Z.t;
     Z.tx=clamp(bx+(cv.width/2-bx)*Z.t-bx*Z.k,cv.width*(1-Z.k),0);Z.ty=clamp(by+(cv.height/2-by)*Z.t-by*Z.k,cv.height*(1-Z.k),0)}
   view.setTransform(1,0,0,1,0,0);view.imageSmoothingEnabled=V.s*Z.k<SC*.99;view.fillStyle=skyTop;view.fillRect(0,0,cv.width,cv.height);
@@ -1855,6 +1861,10 @@ function status(){
     $('uLit').textContent=(r.lit?'On':'Off')+(r.mode==='auto'?' / auto':'');
     $('uTime').textContent=$('clock').textContent+' / '+$('daylabel').textContent;
   }
+  if(KIOSK){const k=$('kcard');k.classList.toggle('on',!!r);if(r){
+    $('kKey').textContent='Unit '+r.key;$('kTime').textContent=$('clock').textContent;$('kName').textContent=rname(r);
+    $('kKind').textContent=r.biz.name;$('kStyle').textContent=r.v?vname(r):'Standard';$('kOpen').textContent=openOf(r);
+    $('kPop').textContent=String(r.agents.length).padStart(2,'0');$('kAct').textContent=actOf(r)}}
   $('tPop').textContent=String(rooms.reduce((a,q)=>a+q.agents.length,0)).padStart(2,'0');$('tLit').textContent=String(rooms.filter(q=>q.lit).length).padStart(2,'0')+'/'+String(rooms.length).padStart(2,'0');
 }
 const PHASE=[[5,'night'],[7,'dawn'],[11.5,'morning'],[13.5,'midday'],[17.5,'afternoon'],[19.8,'dusk'],[23,'evening'],[24.1,'night']];
@@ -1922,11 +1932,22 @@ let saved=null;if(!KIOSK)try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e
 if(saved){if(WX[saved.weather])S.weather=saved.weather;if(FSTY[saved.style])S.style=saved.style;S.zoom=!!saved.zoom;S.auto=!!saved.auto;S.weekend=!!saved.weekend;if([0,1,10,60].includes(saved.speed))S.speed=saved.speed;if(saved.floors>=1&&saved.floors<=24)ROWS=saved.floors|0;if(saved.cols>=4&&saved.cols<=12)COLS=saved.cols|0}
 Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
 
+/* kiosk: keep the info card centred just below the zoomed unit (or above it when there is no room) */
+function placeCard(r){
+  const k=$('kcard'),st=$('stage'),q=st.clientWidth/cv.width,gap=16,
+    px=x=>(Z.k*(V.dx+x*V.s)+Z.tx)*q,py=y=>(Z.k*(V.dy+(y-Y0)*V.s)+Z.ty)*q;
+  k.style.width=Math.round(clamp(px(r.x+RW+5)-px(r.x-5),300,Math.min(560,st.clientWidth-24)))+'px';
+  const w=k.offsetWidth,h=k.offsetHeight;
+  const cx=px(r.x+RW/2),bot=py(r.y+RH+5)+gap,top=py(r.y-5)-gap-h;
+  k.style.left=Math.round(clamp(cx-w/2,12,st.clientWidth-w-12))+'px';
+  k.style.top=Math.round(bot+h<=st.clientHeight-12?bot:Math.max(12,top))+'px';
+}
 let last=performance.now(),uiT=0;
 function loop(now){
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;T+=dt;
   S.t=(S.t+S.speed*dt)%1440;
   stepFrame(dt);
+  if(KIOSK&&S.sel)placeCard(S.sel);
   uiT-=dt;if(uiT<=0){uiT=.25;clock();status();if(!dragging)slider.value=S.t|0}
   requestAnimationFrame(loop);
 }

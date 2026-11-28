@@ -67,9 +67,9 @@ button[aria-pressed=true]{background:var(--paper);color:#000;font-weight:400}
 .rows dd{margin:0;text-align:right;letter-spacing:0}
 [hidden]{display:none!important}
 @media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{aspect-ratio:16/9}.desk{overflow:visible;padding:0;margin:0}}
-/* kiosk (?kiosk): the building alone, edge to edge, cycling through random scenes */
+/* kiosk (?kiosk): the building alone, edge to edge, slowly changing on its own */
 .kiosk .app{display:block;height:100dvh;padding:0}.kiosk .stage{height:100%;aspect-ratio:auto;border-radius:0}.kiosk .desk,.kiosk .tip{display:none!important}
-.kiosk canvas{cursor:none;transition:opacity .9s ease}.kiosk canvas.fade{opacity:0}
+.kiosk canvas{cursor:none}
 /* kiosk card type scales with the screen height (25px at 1080p), snapped to the pixel font's 5px grid; set in layout() */
 :root{--kf:25px}.kcard{display:none}
 .kiosk .kcard{display:flex;flex-direction:column;gap:calc(var(--kf)*.4);position:absolute;left:0;top:0;z-index:2;padding:0;font-size:var(--kf);line-height:calc(var(--kf)*1.45);opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
@@ -1959,32 +1959,31 @@ function loop(now){
   uiT-=dt;if(uiT<=0){uiT=.25;clock();status();if(!dragging)slider.value=S.t|0}
   requestAnimationFrame(loop);
 }
-if(KIOSK){S.auto=false;S.zoom=true;S.speed=10;COLS=4}
+if(KIOSK){S.auto=false;S.zoom=true;S.speed=10;COLS=5}
 layout();S.sel=KIOSK?null:hashSel();if(S.sel)reveal(S.sel);repaint();addEventListener('hashchange',()=>{const r=hashSel();if(r!==S.sel){S.sel=r;if(r)reveal(r);repaint()}});favicon();clock();stepFrame(0);if(S.auto){wxNote='Loading';repaint();wxPull()}
 requestAnimationFrame(loop);
-/* kiosk: every scene fades through black to a new building (style, width, tenants, day, time), the weather
-   changes mid-scene, and now and then the view zooms in on one unit before pulling back out */
+/* kiosk: no scenes, just a building that keeps living. The clock runs, the weather drifts every minute or so,
+   tenants move in and out one unit at a time, the day of week flips at midnight, and every half minute or so the
+   view zooms in on an occupied unit, then pulls back. The facade style changes only while zoomed in, under the dim. */
 if(KIOSK){
-  const SCENE=36000,WXK=Object.keys(WX),occupied=()=>rooms.filter(r=>r.agents.length),
-    later=(f,ms)=>setTimeout(f,ms);
-  const newWx=()=>{const o=WXK.filter(k=>k!==S.weather);S.weather=pick(['clear','clear','cloudy',...o])};
-  function scene(){
-    S.sel=null;
-    cv.classList.add('fade');
-    later(()=>{
-      S.style=pick(Object.keys(FSTY));COLS=pick([4,5,5,6]);S.weekend=Math.random()<.35;
-      S.t=pick([7,9,12,15,17,18.5,19.5,21,23,2])*60+(Math.random()*40|0);newWx();
-      layout();
-      rooms.forEach(r=>{r.mode='auto';setType(r,pick(TYPES.filter(t=>t!=='vacant'||Math.random()<.2)));setVar(r,Math.random()*NV|0)});
-      resyncAll();favicon();clock();
-      cv.classList.remove('fade');
-    },1000);
-    later(()=>{const o=occupied();if(o.length&&Math.random()<.7){S.sel=pick(o);later(()=>S.sel=null,8000)}},10000);
-    later(newWx,SCENE*.55);
-    later(()=>{const o=occupied();if(o.length&&Math.random()<.4){S.sel=pick(o);later(()=>S.sel=null,7000)}},SCENE*.62);
-    later(scene,SCENE);
+  const WXK=Object.keys(WX),later=(f,ms)=>setTimeout(f,ms),between=(a,b)=>rnd(a,b)*1000;
+  const newTenant=r=>{r.mode='auto';setType(r,pick(TYPES.filter(t=>t!==r.type&&(t!=='vacant'||Math.random()<.2))));setVar(r,Math.random()*NV|0)};
+  /* start somewhere random */
+  S.style=pick(Object.keys(FSTY));S.weekend=Math.random()<.35;S.t=Math.random()*1440;
+  S.weather=pick(['clear','clear','cloudy',...WXK]);Object.assign(env,{cloud:WX[S.weather].cloud,over:WX[S.weather].over,rain:WX[S.weather].rain,snow:WX[S.weather].snow,fog:WX[S.weather].fog,flow:WX[S.weather].flow});
+  layout();rooms.forEach(newTenant);resyncAll();favicon();clock();
+  (function weather(){S.weather=pick(['clear','clear','cloudy',...WXK.filter(k=>k!==S.weather)]);later(weather,between(45,90))})();
+  (function tenant(){const o=rooms.filter(r=>r!==S.sel);if(o.length)newTenant(pick(o));later(tenant,between(5,10))})();
+  let lastT=S.t;(function day(){if(S.t<lastT)S.weekend=Math.random()<2/7;lastT=S.t;later(day,1000)})();
+  let zooms=0;
+  function zoom(){
+    const o=rooms.filter(r=>r.agents.length);
+    if(o.length){S.sel=pick(o);
+      if(++zooms%3===0)later(()=>{S.style=pick(Object.keys(FSTY).filter(k=>k!==S.style));layout();favicon()},2500);
+      later(()=>S.sel=null,between(8,11))}
+    later(zoom,between(24,40));
   }
-  scene();
+  later(zoom,10000);
   /* browsers only grant fullscreen after a gesture: any click or key enters it */
   const fs=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})};
   addEventListener('pointerdown',fs);addEventListener('keydown',fs);

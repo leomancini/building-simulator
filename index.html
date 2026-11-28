@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building Simulator</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='32' height='32' fill='%23e0733f'/%3E%3Crect x='0' y='0' width='32' height='2' fill='%23f6e3b4'/%3E%3Crect x='0' y='2' width='32' height='2' fill='%23b9502a'/%3E%3Crect x='2' y='6' width='8' height='6' fill='%233a2a4a'/%3E%3Crect x='2' y='6' width='8' height='2' fill='%234f3b63'/%3E%3Crect x='12' y='6' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='12' y='6' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='6' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='22' y='6' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='2' y='14' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='2' y='14' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='12' y='14' width='8' height='6' fill='%23ffd75e'/%3E%3Crect x='12' y='14' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='14' width='8' height='6' fill='%233a2a4a'/%3E%3Crect x='22' y='14' width='8' height='2' fill='%234f3b63'/%3E%3Crect x='0' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='2' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='4' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='6' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='8' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='10' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='12' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='14' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='16' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='18' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='20' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='22' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='24' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='26' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='28' y='22' width='2' height='2' fill='%23f4f1ea'/%3E%3Crect x='30' y='22' width='2' height='2' fill='%23d84c4c'/%3E%3Crect x='0' y='24' width='32' height='8' fill='%239c4420'/%3E%3Crect x='2' y='26' width='8' height='4' fill='%23ffd75e'/%3E%3Crect x='22' y='26' width='8' height='4' fill='%23ffd75e'/%3E%3Crect x='2' y='26' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='22' y='26' width='8' height='2' fill='%23fff0a8'/%3E%3Crect x='12' y='24' width='8' height='8' fill='%233d1a0c'/%3E%3Crect x='14' y='26' width='4' height='2' fill='%23ffd75e'/%3E%3Crect x='0' y='30' width='12' height='2' fill='%236e2d14'/%3E%3Crect x='20' y='30' width='12' height='2' fill='%236e2d14'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='3' width='10' height='13' fill='%238a5544'/%3E%3Crect x='12' y='3' width='1' height='13' fill='%236c4235'/%3E%3Crect x='3' y='6' width='10' height='1' fill='%237c4d3d'/%3E%3Crect x='3' y='9' width='10' height='1' fill='%237c4d3d'/%3E%3Crect x='3' y='1' width='10' height='1' fill='%23e5ded3'/%3E%3Crect x='2' y='2' width='12' height='1' fill='%23cbbda6'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='7' y='4' width='2' height='2' fill='%232a2238'/%3E%3Crect x='10' y='4' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='4' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='4' y='7' width='2' height='2' fill='%232a2238'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='7' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='7' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='4' y='10' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='4' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='7' y='10' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%232a2238'/%3E%3Crect x='3' y='12' width='10' height='1' fill='%235b382d'/%3E%3Crect x='7' y='13' width='2' height='3' fill='%233a3028'/%3E%3Crect x='4' y='13' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='10' y='13' width='2' height='2' fill='%23ffd75e'/%3E%3Crect x='4' y='13' width='2' height='1' fill='%23fff0a8'/%3E%3Crect x='10' y='13' width='2' height='1' fill='%23fff0a8'/%3E%3C/svg%3E">
 <style>
 :root{--fs:10px;--lh:16px;--side:300px}
 @media (min-resolution:2dppx){:root{--fs:15px;--lh:22px;--side:380px}}
@@ -1583,21 +1583,20 @@ function facadeWall(F,Wc){
 }
 function favicon(){
   try{
-    /* a chunky little building on a 16 grid: two big bright windows, a striped awning and a small door, coloured from the current style */
+    /* a tall little building on a 16 grid: roof, three floors of windows (some lit), a door at street level, coloured from the current style */
     const F=FSTY[S.style]||FSTY.brick,Wc=shades(F.wall),T=shades(F.trim),dk=hex(F.wall).reduce((a,b)=>a+b)<300,r=(x,y,w,h,c)=>`<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${c}'/>`;
-    let v=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>`+r(1,3,14,13,F.wall);
-    if(F.pat==='tudor')v+=r(1,3,1,8,F.trim)+r(14,3,1,8,F.trim)+r(7,3,2,8,F.trim);
-    if(F.pat==='tile')v+=r(1,4,14,1,'#2f6fb0')+r(7,5,2,5,'#8fb8de');
-    if(F.pat==='rib')for(let x=1;x<15;x+=2)v+=r(x,3,1,8,Wc[4]);
-    if(F.pat==='panel')v+=r(7,3,2,8,Wc[1]);
-    if(F.roof==='mansard'){const c=shades(F.roofc);v+=r(3,0,10,1,c[1])+r(2,1,12,1,c[2])+r(0,2,16,1,c[4])}
-    else if(F.roof==='step')v+=r(5,0,6,1,T[0])+r(3,1,10,1,T[1])+r(0,2,16,1,T[2]);
-    else if(F.roof==='flat')v+=r(1,1,14,1,dk?T[1]:T[0])+r(0,2,16,1,dk?T[2]:T[3]);
-    else v+=r(2,0,12,1,T[0])+r(1,1,14,1,T[1])+r(0,2,16,1,T[3]);
-    v+=r(1,3,14,1,Wc[5]);
-    for(const x of[3,9])v+=r(x,5,4,4,'#ffd75e')+r(x,5,4,1,'#fff0a8')+r(x,5,1,2,'#fffbe0')+r(x,9,4,1,Wc[5]);
-    for(let x=0;x<16;x+=2)v+=r(x,10,2,2,(x/2)%2?'#e8505b':'#fff7ea');
-    v+=r(1,12,14,4,Wc[4])+r(6,12,4,4,F.frame)+r(7,13,2,1,'#ffd75e')+r(2,13,3,2,'#ffd75e')+r(11,13,3,2,'#ffd75e')+r(2,13,3,1,'#fff0a8')+r(11,13,3,1,'#fff0a8')+'</svg>';
+    let v=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>`+r(3,3,10,13,F.wall)+r(12,3,1,13,Wc[4]);
+    if(F.pat==='tudor')v+=r(3,3,1,10,F.trim)+r(12,3,1,10,F.trim)+r(3,6,10,1,F.trim)+r(3,9,10,1,F.trim);
+    if(F.pat==='tile')v+=r(3,3,10,1,'#2f6fb0')+r(3,12,10,1,'#2f6fb0');
+    if(F.pat==='rib')for(let x=3;x<13;x+=3)v+=r(x,3,1,10,Wc[4]);
+    if(F.pat==='brick')v+=r(3,6,10,1,Wc[3])+r(3,9,10,1,Wc[3]);
+    if(F.roof==='mansard'){const c=shades(F.roofc);v+=r(5,0,6,1,c[1])+r(4,1,8,1,c[2])+r(2,2,12,1,c[4])}
+    else if(F.roof==='step')v+=r(7,0,2,1,T[0])+r(5,1,6,1,T[1])+r(2,2,12,1,T[2]);
+    else if(F.roof==='flat')v+=r(9,0,2,2,dk?T[0]:T[4])+r(2,2,12,1,dk?T[1]:T[3]);
+    else v+=r(3,1,10,1,T[0])+r(2,2,12,1,T[2]);
+    const lit=[1,0,1,0,1,1,1,1,0];
+    for(let j=0;j<3;j++)for(let i=0;i<3;i++){const x=4+i*3,y=4+j*3;v+=lit[j*3+i]?r(x,y,2,2,'#ffd75e')+r(x,y,1,1,'#fff0a8'):r(x,y,2,2,'#2a2238')}
+    v+=r(3,12,10,1,Wc[5])+r(7,13,2,3,F.frame)+r(4,13,2,2,'#ffd75e')+r(10,13,2,2,'#ffd75e')+r(4,13,2,1,'#fff0a8')+r(10,13,2,1,'#fff0a8')+'</svg>';
     document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(v);
   }catch(e){}
 }
